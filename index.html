@@ -1,0 +1,1273 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Arkham Roleplay Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: a single forensic-terminal console. Fixed header strip, tabbed
+   "programs" below, every panel framed like a HUD readout over a blueprint grid. */
+:root{
+  --void:#030b14;          /* page ground */
+  --deck:#071a2b;          /* panel fill */
+  --deck-2:#0b2338;        /* raised fill */
+  --line:#1d4f73;          /* hairlines, grid */
+  --line-hi:#2f86b8;       /* active frame */
+  --cyan:#49d3ff;          /* primary signal */
+  --cyan-dim:#7fb3cf;      /* secondary text */
+  --ink:#d6f1ff;           /* body text */
+  --mute:#5d88a3;          /* labels */
+  --alert:#ff4b4b;         /* claimed / warnings */
+  --amber:#ffb547;         /* reserved */
+  --go:#55f0a8;            /* available / active */
+  --loa:#b57cff;           /* leave of absence */
+  --discord:#5865f2;      /* Discord join button */
+  --f-display:"Chakra Petch","Arial Narrow",sans-serif;
+  --f-body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --f-data:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--void);color:var(--ink);overflow-x:clip;max-width:100%}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+body{
+  font-family:var(--f-body);font-size:16px;line-height:1.5;min-height:100%;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(73,211,255,.10), transparent 70%),
+    linear-gradient(rgba(29,79,115,.22) 1px, transparent 1px) 0 0/32px 32px,
+    linear-gradient(90deg, rgba(29,79,115,.22) 1px, transparent 1px) 0 0/32px 32px,
+    linear-gradient(rgba(29,79,115,.10) 1px, transparent 1px) 0 0/8px 8px,
+    linear-gradient(90deg, rgba(29,79,115,.10) 1px, transparent 1px) 0 0/8px 8px,
+    var(--void);
+  background-attachment:fixed;
+}
+body::after{ /* scanlines */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  mix-blend-mode:multiply;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--void)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:linear-gradient(180deg,rgba(3,11,20,.97),rgba(3,11,20,.88));border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.sysbar{display:flex;justify-content:space-between;gap:12px;font-family:var(--f-data);font-size:11px;letter-spacing:.12em;color:var(--mute);padding-block:6px;border-bottom:1px dashed rgba(29,79,115,.6);flex-wrap:wrap}
+.sysbar b{color:var(--cyan);font-weight:400}
+.sysbar .blink{animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.brandrow{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);margin-right:auto}
+.crest{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 8px rgba(73,211,255,.55))}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.18em;margin:0;line-height:1;text-transform:uppercase}
+.brand small{display:block;font-family:var(--f-data);font-size:11px;letter-spacing:.2em;color:var(--cyan-dim);margin-top:4px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{position:relative;font-family:var(--f-display);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px 9px 14px;border:1px solid var(--line);background:rgba(7,26,43,.7);color:var(--cyan-dim);cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.tab:hover{color:var(--ink);border-color:var(--line-hi)}
+.tab[aria-current="page"]{color:var(--void);background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 18px rgba(73,211,255,.5)}
+.tab .k{font-family:var(--f-data);font-weight:400;opacity:.6;margin-right:6px;font-size:11px}
+.discord-btn{font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:9px 16px;background:var(--discord);color:#fff;border:1px solid var(--discord);box-shadow:0 0 16px rgba(88,101,242,.55);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.discord-btn:hover{filter:brightness(1.15)}
+@media (min-width:1101px){.brandrow .tab{padding:9px 12px 9px 11px;letter-spacing:.13em}.brandrow .discord-btn{font-size:12px;letter-spacing:.14em;padding:9px 14px}}
+.btn.discord{background:var(--discord);border-color:var(--discord);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn.discord:hover{filter:brightness(1.15)}
+.staff-btn{font-family:var(--f-data);font-size:12px;letter-spacing:.14em;padding:8px 12px;border:1px solid var(--amber);color:var(--amber);background:transparent;cursor:pointer}
+.staff-btn[aria-pressed="true"]{background:var(--amber);color:var(--void)}
+
+/* ---------- generic HUD panel ---------- */
+.panel{position:relative;background:linear-gradient(180deg,rgba(11,35,56,.86),rgba(7,26,43,.86));border:1px solid var(--line);padding:20px}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--cyan);pointer-events:none}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--f-data);font-size:11px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;border-bottom:1px solid rgba(29,79,115,.7);padding-bottom:8px;margin-bottom:14px;flex-wrap:wrap}
+.ph b{color:var(--cyan);font-weight:400}
+h2.sec{font-family:var(--f-display);font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0;line-height:1.05;text-wrap:balance}
+h3{font-family:var(--f-display);letter-spacing:.1em;text-transform:uppercase;margin:0}
+.eyebrow{font-family:var(--f-data);font-size:12px;letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}
+.secthead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-block:28px 18px}
+.secthead p{margin:6px 0 0;color:var(--cyan-dim);max-width:60ch}
+main{padding-block:8px 64px}
+.view[hidden]{display:none}
+
+.btn{font-family:var(--f-display);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;padding:9px 14px;border:1px solid var(--cyan);background:rgba(73,211,255,.08);color:var(--cyan);cursor:pointer}
+.btn:hover{background:rgba(73,211,255,.2)}
+.btn.solid{background:var(--cyan);color:var(--void)}
+.btn.warn{border-color:var(--alert);color:var(--alert);background:rgba(255,75,75,.06)}
+.btn.warn.armed{background:var(--alert);color:var(--void)}
+.btn.ghost{border-color:var(--line);color:var(--cyan-dim);background:transparent}
+.staff-only{display:none!important}
+body.editing .staff-only{display:inline-flex!important}
+body.editing .staff-only.blockish{display:block!important}
+
+.notice{display:flex;gap:10px;align-items:center;margin-top:16px;padding:8px 12px;border:1px dashed var(--amber);color:var(--amber);font-family:var(--f-data);font-size:12px;letter-spacing:.08em}
+.notice[hidden]{display:none}
+
+/* ---------- home ---------- */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:24px}
+.hero{padding:clamp(20px,4vw,40px);overflow:hidden}
+.hero .eyebrow{margin-bottom:12px;display:block}
+.hero h2{font-family:var(--f-display);font-weight:700;font-size:clamp(40px,8vw,86px);line-height:.9;letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--ink);text-shadow:0 0 24px rgba(73,211,255,.45)}
+.hero h2 span{display:block;color:var(--cyan)}
+.hero p.tag{font-size:19px;color:var(--cyan-dim);max-width:52ch;margin:16px 0 0}
+.hero .about{margin-top:18px;max-width:62ch;color:var(--ink);white-space:pre-line}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.radar{position:absolute;right:-60px;top:-60px;width:320px;height:320px;opacity:.35;pointer-events:none}
+.radar circle{fill:none;stroke:var(--cyan);stroke-width:1}
+.sweep{transform-origin:160px 160px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.readouts{display:grid;gap:18px;align-content:start}
+.gauge-row{display:flex;gap:16px;align-items:center}
+.gauge{width:108px;height:108px;flex:none}
+.gauge .trk{fill:none;stroke:rgba(29,79,115,.8);stroke-width:8}
+.gauge .val{fill:none;stroke:var(--cyan);stroke-width:8;stroke-linecap:butt;transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 4px rgba(73,211,255,.7));transition:stroke-dashoffset .8s ease}
+.gauge text{font-family:var(--f-data);fill:var(--ink)}
+.kv{font-family:var(--f-data);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.kv dd{margin:0;color:var(--ink);text-align:right}
+.status-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-data);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.on{background:var(--go);box-shadow:0 0 8px var(--go);animation:pulse 2s ease-in-out infinite}
+.dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.dot.off{background:var(--alert);box-shadow:0 0 6px rgba(255,75,75,.7)}
+.dot.loa{background:var(--loa);box-shadow:0 0 8px var(--loa)}
+@keyframes pulse{50%{opacity:.45}}
+.connect{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.connect code{font-family:var(--f-data);background:var(--void);border:1px solid var(--line);padding:6px 10px;color:var(--cyan);user-select:all;word-break:break-all}
+
+.ticker{margin-top:18px;border:1px solid var(--line);background:rgba(3,11,20,.7);overflow:hidden;display:flex;align-items:stretch}
+.ticker .lbl{font-family:var(--f-data);font-size:11px;letter-spacing:.18em;background:var(--alert);color:var(--void);padding:8px 12px;flex:none;display:flex;align-items:center}
+.ticker .run{font-family:var(--f-data);font-size:13px;letter-spacing:.06em;color:var(--ink);padding:8px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+.chapter{margin-top:18px;cursor:pointer;transition:border-color .2s}
+.chapter:hover{border-color:var(--line-hi)}
+.chapter-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.chapter h3{font-family:var(--f-display);font-size:clamp(28px,4.4vw,44px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 0;line-height:1;color:var(--ink);text-wrap:balance}
+.chapter .note{margin:10px 0 0;color:var(--cyan-dim);max-width:46ch}
+.chapter .mini{margin-top:14px;font-family:var(--f-data);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.chapter .mini b{display:block;color:var(--alert);font-weight:400;font-size:15px;margin-top:3px}
+.chapter .next{margin-top:12px;font-family:var(--f-data);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.chapter .next b{display:block;color:var(--amber);font-weight:400;margin-top:3px}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.parts li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:baseline;border-bottom:1px dashed rgba(29,79,115,.7);padding-bottom:6px;font-family:var(--f-data);font-size:13px;letter-spacing:.08em;color:var(--ink);text-transform:uppercase}
+.parts li span{color:var(--cyan)}
+.parts li.now,.parts li.now span{color:var(--alert)}
+.hero .owners{margin:12px 0 0;font-family:var(--f-data);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.hero .owners b{color:var(--cyan);font-weight:400}
+footer .fname{display:grid;gap:4px}
+footer .fname #footOwners{color:var(--cyan-dim)}
+@media (max-width:760px){.chapter-body{grid-template-columns:minmax(0,1fr)}}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.quick .panel{cursor:pointer;transition:border-color .2s}
+.quick .panel:hover{border-color:var(--line-hi)}
+.bignum{font-family:var(--f-display);font-size:48px;font-weight:700;line-height:1;color:var(--cyan);font-variant-numeric:tabular-nums}
+.quick p{margin:6px 0 0;color:var(--cyan-dim)}
+
+/* ---------- characters ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.flabel{font-family:var(--f-data);font-size:11px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.inp,select.inp,textarea.inp{background:rgba(3,11,20,.85);border:1px solid var(--line);color:var(--ink);padding:8px 10px;min-width:0;border-radius:0}
+.inp:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 1px var(--cyan)}
+.filters .search{flex:1 1 220px}
+.seg{display:inline-flex;border:1px solid var(--line);flex-wrap:wrap}
+.seg button{font-family:var(--f-data);font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:transparent;border:0;border-right:1px solid var(--line);padding:8px 12px;color:var(--cyan-dim);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--cyan);color:var(--void)}
+.chk{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-data);font-size:12px;letter-spacing:.12em;color:var(--cyan-dim);text-transform:uppercase;cursor:pointer}
+.chk input{accent-color:var(--cyan);width:16px;height:16px}
+.count{font-family:var(--f-data);font-size:12px;color:var(--mute);letter-spacing:.12em;margin-left:auto}
+
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start}
+.card{position:relative;background:var(--deck);border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-hi);transform:translateY(-2px)}
+.card .shot{position:relative;display:block;width:100%;height:0;padding-top:125%;background:#020910;overflow:hidden;border-bottom:1px solid var(--line)}
+.card .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) contrast(1.06) brightness(.97)}
+.card .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(73,211,255,.06),transparent 45%,rgba(3,11,20,.6));pointer-events:none}
+.card .stamp{position:absolute;top:10px;left:10px;z-index:2}
+.card .fid{position:absolute;top:12px;right:10px;z-index:2;font-family:var(--f-data);font-size:10px;letter-spacing:.14em;color:var(--cyan-dim)}
+.card .body{padding:12px 14px 12px;display:flex;flex-direction:column;gap:3px}
+.card .body>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card .al{font-family:var(--f-data);font-size:11px;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;opacity:.85}
+.card .blank{opacity:.3}
+.card .dropzone{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(3,11,20,.78);border:2px dashed var(--amber);color:var(--amber);font-family:var(--f-data);font-size:12px;letter-spacing:.18em;pointer-events:none}
+.card.dropping{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 18px rgba(255,181,71,.35)}
+.card.dropping .dropzone,.card.uploading .dropzone{display:flex}
+.card.uploading .dropzone span{animation:blink 1s steps(2) infinite}
+.card .mq{display:inline}
+.card .body>div.scroll{text-overflow:clip}
+.card .body>div.scroll .mq{display:inline-block;will-change:transform;animation:mq var(--t,6s) ease-in-out infinite}
+@keyframes mq{0%,20%{transform:translateX(0)}42%,58%{transform:translateX(var(--d,0))}80%,100%{transform:translateX(0)}}
+.card .fac{margin-top:3px}
+.card .body>.who{white-space:normal;overflow:visible}
+.card .nm{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.1em;text-transform:uppercase;line-height:1.1}
+.card .fac{font-family:var(--f-data);font-size:11px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.card .who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-data);font-size:12px;color:var(--cyan-dim);border-top:1px dashed rgba(29,79,115,.7);padding-top:8px;margin-top:2px}
+.card .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-data);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;background:rgba(3,11,20,.8)}
+.chip.available{color:var(--go)}
+.chip.reserved{color:var(--amber)}
+.chip.claimed{color:var(--alert)}
+.card .rn{font-family:var(--f-data);font-size:12px;letter-spacing:.08em;color:var(--cyan-dim);text-transform:uppercase}
+.fac.f-hero,.fx.f-hero{color:var(--cyan)}
+.fac.f-villain,.fx.f-villain{color:var(--alert)}
+.fac.f-anti,.fx.f-anti{color:var(--amber)}
+.fac.f-citizen,.fx.f-citizen{color:var(--ink)}
+.act.active{color:var(--go)}
+.act.loa{color:var(--loa)}
+.act.inactive{color:var(--alert)}
+.roster-group{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--f-data);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan-dim);margin-top:8px}
+.roster-group:first-child{margin-top:0}
+.roster-group::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.roster-group b{font-weight:400;color:var(--mute)}
+.act{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.addcard{border-style:dashed;align-items:center;justify-content:center;min-height:220px;color:var(--amber);border-color:var(--amber);font-family:var(--f-display);letter-spacing:.14em;text-transform:uppercase;background:rgba(255,181,71,.04)}
+
+/* placeholder portrait */
+.noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.noimg svg{width:70%;height:auto;opacity:.9}
+.noimg .tx{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--f-data);font-size:10px;letter-spacing:.2em;color:var(--mute);z-index:2}
+
+/* ---------- dossier / editor modal ---------- */
+.scrim{position:fixed;inset:0;z-index:60;overflow-x:hidden;background:rgba(1,6,12,.82);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.scrim[hidden]{display:none}
+.modal{width:min(980px,100%);margin:auto 0}
+.modal .x{background:transparent;border:1px solid var(--line);color:var(--cyan-dim);font-family:var(--f-data);padding:4px 10px;cursor:pointer;letter-spacing:.14em}
+.dossier{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px}
+.dossier .frame{position:relative;width:100%;height:0;padding-top:125%;border:1px solid var(--line-hi);background:#020910;overflow:hidden}
+.dossier .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) contrast(1.05)}
+.dossier .frame::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);top:0;animation:scan 3.2s ease-in-out infinite;z-index:2}
+@keyframes scan{0%,100%{top:2%}50%{top:96%}}
+.frame .match{position:absolute;right:10px;bottom:10px;z-index:3;font-family:var(--f-data);font-size:12px;letter-spacing:.18em;color:var(--ink);background:rgba(3,11,20,.85);padding:4px 8px;border:1px solid var(--line-hi)}
+.frame .match.nomatch{color:var(--alert);border-color:var(--alert)}
+.nameplate{border:2px solid var(--alert);padding:10px 16px;text-align:center;margin-bottom:16px;box-shadow:inset 0 0 18px rgba(255,75,75,.2)}
+.nameplate.available{border-color:var(--go);box-shadow:inset 0 0 18px rgba(85,240,168,.18)}
+.nameplate.reserved{border-color:var(--amber);box-shadow:inset 0 0 18px rgba(255,181,71,.18)}
+.nameplate h3{font-size:clamp(26px,4vw,40px);color:var(--alert);letter-spacing:.14em;text-shadow:0 0 14px rgba(255,75,75,.6)}
+.nameplate.available h3{color:var(--go);text-shadow:0 0 14px rgba(85,240,168,.5)}
+.nameplate.reserved h3{color:var(--amber);text-shadow:0 0 14px rgba(255,181,71,.5)}
+.dfields{font-family:var(--f-data);font-size:14px;display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;text-transform:uppercase}
+.dfields dt{color:var(--mute);letter-spacing:.12em}
+.dfields dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.dfields dd.red{color:var(--alert)}
+.dsub{font-family:var(--f-data);font-size:12px;letter-spacing:.16em;color:var(--alert);text-transform:uppercase;margin:18px 0 6px}
+.dsub.c{color:var(--cyan)}
+.dtext{margin:0;color:var(--ink);white-space:pre-line}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.credit{margin-top:14px;text-align:right;font-family:var(--f-data);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);overflow-wrap:anywhere}
+.credit a{color:var(--mute);text-decoration:none;border-bottom:1px dotted var(--line-hi)}
+.credit a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.form textarea.inp{min-height:110px;resize:vertical}
+.crop-wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.crop-frame{position:relative;width:min(320px,74vw);height:calc(min(320px,74vw) * 1.25);overflow:hidden;background:#020910;border:1px solid var(--cyan);box-shadow:0 0 0 9999px rgba(1,6,12,.0),0 0 18px rgba(73,211,255,.3);touch-action:none;cursor:grab;flex:none}
+.crop-frame.grab{cursor:grabbing}
+.crop-frame img{position:absolute;left:0;top:0;max-width:none!important;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+.crop-grid{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(73,211,255,.35) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(73,211,255,.35) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+  linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(73,211,255,.35) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(73,211,255,.35) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.crop-tag{position:absolute;left:8px;bottom:8px;font-family:var(--f-data);font-size:10px;letter-spacing:.16em;color:var(--cyan);background:rgba(3,11,20,.8);padding:2px 6px;pointer-events:none}
+.crop-side{flex:1 1 220px;min-width:0;display:grid;gap:10px;align-content:start}
+.crop-side input[type=range]{width:100%;accent-color:var(--cyan)}
+.uploader{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.uploader .thumb{width:80px;height:100px;border:1px solid var(--line);background:#020910;position:relative;overflow:hidden;flex:none}
+.uploader .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hint{font-family:var(--f-data);font-size:11px;color:var(--mute);letter-spacing:.06em}
+.err{color:var(--alert);font-family:var(--f-data);font-size:12px}
+
+/* ---------- lore ---------- */
+.lore-list{display:grid;gap:16px}
+.case{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px}
+.case .no{font-family:var(--f-data);color:var(--cyan);letter-spacing:.14em;font-size:13px;border-right:1px solid var(--line);padding-right:16px}
+.case .no b{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;color:var(--ink);letter-spacing:.04em;line-height:1}
+.case h3{font-size:22px;margin-bottom:4px}
+.case .cat{font-family:var(--f-data);font-size:11px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.case .txt{margin-top:10px;max-width:70ch;white-space:pre-line;color:var(--ink)}
+.case .txt.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.linkbtn{background:none;border:0;color:var(--cyan);font-family:var(--f-data);font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:6px 0;margin-top:6px}
+
+/* ---------- events ---------- */
+.ev-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.ev{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;padding-block:14px;border-bottom:1px dashed rgba(29,79,115,.7)}
+.ev:last-child{border-bottom:0}
+.datebox{border:1px solid var(--line-hi);text-align:center;padding:8px 4px;font-family:var(--f-data);background:rgba(3,11,20,.6)}
+.datebox .m{font-size:11px;letter-spacing:.2em;color:var(--alert)}
+.datebox .d{font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1;color:var(--ink)}
+.datebox .w{font-size:10px;letter-spacing:.2em;color:var(--mute)}
+.ev h3{font-size:19px}
+.ev .meta{font-family:var(--f-data);font-size:12px;letter-spacing:.08em;color:var(--cyan-dim);margin-top:2px}
+.ev p{margin:6px 0 0;color:var(--ink);white-space:pre-line}
+.ev.past{opacity:.6}
+.ev .tools{margin-top:8px;gap:8px}
+.typechip{font-family:var(--f-data);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);border:1px solid var(--line-hi);padding:2px 6px;margin-left:8px;vertical-align:middle}
+
+/* ---------- stats ---------- */
+.stat-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile .bignum{font-size:44px}
+.tile .sub{font-family:var(--f-data);font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-top:6px}
+.stat-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .gl{stroke:rgba(29,79,115,.45);stroke-dasharray:2 4}
+.chart .lbl{font-family:var(--f-data);font-size:11px;fill:var(--mute)}
+.chart .bar{fill:url(#barGrad)}
+.chart .bar.today{fill:var(--cyan)}
+.chart .v{font-family:var(--f-data);font-size:11px;fill:var(--ink)}
+.hbars{display:grid;gap:12px}
+.hbar .row{display:flex;justify-content:space-between;font-family:var(--f-data);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan-dim);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hbar .trk{height:10px;background:rgba(3,11,20,.8);border:1px solid var(--line);position:relative;overflow:hidden}
+.hbar .fill{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 8px)}
+.hbar .fill.red{background:repeating-linear-gradient(90deg,var(--alert) 0 6px,transparent 6px 8px)}
+.hbar .fill.go{background:repeating-linear-gradient(90deg,var(--go) 0 6px,transparent 6px 8px)}
+.hbar .fill.cit{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 8px)}
+.hbar .fill.loa{background:repeating-linear-gradient(90deg,var(--loa) 0 6px,transparent 6px 8px)}
+.hbar .fill.amb{background:repeating-linear-gradient(90deg,var(--amber) 0 6px,transparent 6px 8px)}
+.updated{font-family:var(--f-data);font-size:11px;letter-spacing:.12em;color:var(--mute);margin-top:14px}
+
+.empty{padding:36px 20px;text-align:center;border:1px dashed var(--line);color:var(--cyan-dim);font-family:var(--f-data);letter-spacing:.08em}
+.empty b{display:block;color:var(--cyan);font-family:var(--f-display);font-size:18px;letter-spacing:.16em;margin-bottom:6px;text-transform:uppercase}
+.loadnote{font-family:var(--f-data);font-size:12px;color:var(--amber);letter-spacing:.1em;margin-top:10px}
+.loadnote[hidden]{display:none}
+
+footer{border-top:1px solid var(--line);padding-block:20px;font-family:var(--f-data);font-size:11px;letter-spacing:.12em;color:var(--mute);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+footer .legal{display:grid;gap:4px;text-align:right}
+footer .sheet{justify-self:center;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+@media (max-width:760px){footer{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}footer .legal{text-align:center}}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:var(--deck-2);border:1px solid var(--cyan);color:var(--ink);font-family:var(--f-data);font-size:13px;letter-spacing:.08em;padding:10px 16px;box-shadow:0 0 20px rgba(73,211,255,.35)}
+.toast[hidden]{display:none}
+.toast.bad{border-color:var(--alert)}
+
+/* ---------- ambient systems: code rain, scan sweep, section HUDs ---------- */
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+.sweep-line{position:fixed;left:0;right:0;top:0;height:140px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(73,211,255,.035) 80%,rgba(73,211,255,.16) 100%);
+  border-bottom:1px solid rgba(73,211,255,.22);animation:sweepv 11s linear infinite}
+@keyframes sweepv{0%{transform:translateY(-150px)}100%{transform:translateY(105vh)}}
+#trace{color:var(--cyan-dim);font-variant-numeric:tabular-nums}
+.hudmini{display:flex;align-items:center;gap:10px;font-family:var(--f-data);font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-left:auto;font-variant-numeric:tabular-nums}
+.hudmini svg{width:40px;height:40px;flex:none}
+.hudmini .r1{transform-origin:20px 20px;animation:spin 4s linear infinite}
+.hudmini .r2{transform-origin:20px 20px;animation:spin 9s linear infinite reverse}
+.hudmini b{display:block;color:var(--cyan);font-weight:400}
+.hudmini .bar{display:block;width:120px;height:3px;background:rgba(29,79,115,.8);margin-top:5px;position:relative;overflow:hidden}
+.hudmini .bar i{position:absolute;inset:0 auto 0 0;width:40%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:load 2.6s ease-in-out infinite}
+@keyframes load{0%{left:-40%}100%{left:100%}}
+@media (max-width:560px){.hudmini{width:100%;margin-left:0;order:3}.hudmini .bar{width:100%;max-width:220px}.secthead .btn{order:2}}
+@media (max-width:900px){#rain{display:none}}
+@media (max-width:560px){.radar{width:230px;height:230px;right:-50px;top:-50px;opacity:.4}}
+/* phones: drop the system bar and fold Staff Edit into the tab rows */
+@media (max-width:560px){
+  .sysbar{display:none}
+  .brandrow{gap:6px;padding-block:10px}
+  .brand{width:100%;margin:0 0 6px}
+  nav.tabs{display:contents}
+  .staff-btn{padding:8px 10px;font-size:11px;letter-spacing:.1em;align-self:stretch}
+}
+body.aim{cursor:crosshair}
+
+@media (max-width:900px){
+  .home-grid,.ev-cols,.stat-grid,.dossier{grid-template-columns:minmax(0,1fr)}
+  .quick{grid-template-columns:minmax(0,1fr)}
+  .stat-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dossier .framewrap{max-width:340px;width:100%;margin:0 auto}
+}
+@media (max-width:560px){
+  .form{grid-template-columns:minmax(0,1fr)}
+  .case{grid-template-columns:minmax(0,1fr)}
+  .case .no{border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px}
+  .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .nm{font-size:16px}
+  .card .who{flex-direction:column;align-items:flex-start}
+  .tab{padding:8px 10px;font-size:12px;letter-spacing:.1em}
+  .tab .k{display:none}
+  .count{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .sweep-line{display:none}
+}
+</style>
+
+<header class="top">
+  <div class="wrap sysbar">
+    <span>BCV-ARP // GOTHAM NETWORK <b class="blink">●</b> LINK SECURE · <span id="trace">TRACE 0000-0000</span></span>
+    <span>LOCAL <b id="clock">--:--:--</b> · <span id="datestr">----</span></span>
+  </div>
+  <div class="wrap brandrow">
+    <a class="brand" href="#home" aria-label="Arkham Roleplay home">
+      <svg class="crest" viewBox="0 0 48 48" aria-hidden="true">
+        <polygon points="24,2 44,13 44,35 24,46 4,35 4,13" fill="none" stroke="#49d3ff" stroke-width="2"/>
+        <polygon points="24,8 39,16.5 39,31.5 24,40 9,31.5 9,16.5" fill="rgba(73,211,255,.08)" stroke="#2f86b8" stroke-width="1"/>
+        <path d="M15 33 L24 13 L33 33 M18.6 26 H29.4" fill="none" stroke="#d6f1ff" stroke-width="2.6" stroke-linejoin="miter"/>
+        <circle cx="24" cy="24" r="21" fill="none" stroke="#49d3ff" stroke-width=".6" stroke-dasharray="2 3" opacity=".6"/>
+      </svg>
+      <span><h1 id="brandName">Arkham Roleplay</h1><small>FIVEM · PLAYER HUB</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-view="home"><span class="k">01</span>Home</button>
+      <button class="tab" data-view="characters"><span class="k">02</span>Characters</button>
+      <button class="tab" data-view="lore"><span class="k">03</span>Lore</button>
+      <button class="tab" data-view="events"><span class="k">04</span>Events</button>
+      <button class="tab" data-view="stats"><span class="k">05</span>Server Stats</button>
+    </nav>
+    <a class="discord-btn" id="discordTop" href="#home" target="_blank" rel="noopener noreferrer" hidden>Join Discord ↗</a>
+    <button class="staff-btn" id="staffBtn" aria-pressed="false" hidden>STAFF EDIT: OFF</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="loadnote" id="loadNote" hidden>Connecting to the archive is taking longer than usual. Data shown may be out of date.</p>
+
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="notice" id="siteNotice" hidden></div>
+    <div class="home-grid">
+      <div class="panel hero">
+        <svg class="radar" viewBox="0 0 320 320" aria-hidden="true">
+          <circle cx="160" cy="160" r="150"/><circle cx="160" cy="160" r="110"/><circle cx="160" cy="160" r="70"/><circle cx="160" cy="160" r="30"/>
+          <line x1="10" y1="160" x2="310" y2="160" stroke="#49d3ff"/><line x1="160" y1="10" x2="160" y2="310" stroke="#49d3ff"/>
+          <g class="sweep"><path d="M160 160 L160 10 A150 150 0 0 1 266 54 Z" fill="rgba(73,211,255,.35)"/></g>
+        </svg>
+        <span class="eyebrow" id="heroEyebrow">Gotham City · Persistent Roleplay</span>
+        <h2 id="heroTitle"><span>Arkham</span>Roleplay</h2>
+        <p class="tag" id="heroTag"></p>
+        <p class="owners" id="heroOwners" hidden></p>
+        <div class="about" id="heroAbout"></div>
+        <div class="hero-actions">
+          <a class="btn discord" id="discordHero" href="#home" target="_blank" rel="noopener noreferrer" hidden>Join the Discord ↗</a>
+          <button class="btn solid" data-go="characters">Browse the roster</button>
+          <button class="btn" data-go="events">Upcoming events</button>
+          <button class="btn warn staff-only" id="editHomeBtn">Edit home page</button>
+        </div>
+      </div>
+      <div class="readouts">
+        <div class="panel">
+          <div class="ph"><span>Server link</span><b id="srvStatusTxt">—</b></div>
+          <div class="gauge-row">
+            <svg class="gauge" viewBox="0 0 108 108" aria-label="Players online">
+              <circle class="trk" cx="54" cy="54" r="44"/>
+              <circle class="val" id="gPlayers" cx="54" cy="54" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+              <text x="54" y="54" text-anchor="middle" font-size="24" id="gPlayersTxt">0</text>
+              <text x="54" y="72" text-anchor="middle" font-size="10" fill="#5d88a3" id="gPlayersMax">/ 0</text>
+            </svg>
+            <dl class="kv" style="flex:1">
+              <dt>Online</dt><dd id="kvOnline">—</dd>
+              <dt>24h peak</dt><dd id="kvPeak">—</dd>
+              <dt>Uptime</dt><dd id="kvUptime">—</dd>
+            </dl>
+          </div>
+          <div class="connect" id="connectRow" hidden>
+            <code id="connectCode"></code>
+            <button class="btn ghost" id="copyConnect">Copy</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span>Roster index</span><b id="rosterPct">—</b></div>
+          <div class="gauge-row">
+            <svg class="gauge" viewBox="0 0 108 108" aria-label="Roster claimed">
+              <circle class="trk" cx="54" cy="54" r="44"/>
+              <circle class="val" id="gRoster" cx="54" cy="54" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46" style="stroke:var(--alert);filter:drop-shadow(0 0 4px rgba(255,75,75,.7))"/>
+              <text x="54" y="58" text-anchor="middle" font-size="22" id="gRosterTxt">0%</text>
+            </svg>
+            <dl class="kv" style="flex:1">
+              <dt>Claimed</dt><dd id="kvClaimed">—</dd>
+              <dt>Available</dt><dd id="kvAvail" style="color:var(--go)">—</dd>
+              <dt>Active players</dt><dd id="kvActive">—</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ticker"><span class="lbl">BULLETIN</span><span class="run" id="motd">—</span></div>
+    <div class="panel chapter" id="chapterPanel" data-go="lore" role="button" tabindex="0" hidden>
+      <div class="ph"><span>Current storyline</span><b>Now playing</b></div>
+      <div class="chapter-body">
+        <div>
+          <span class="eyebrow" id="chLabel"></span>
+          <h3 id="chTitle"></h3>
+          <p class="note" id="chNote"></p>
+          <div class="mini" id="chMiniRow" hidden>Mini event<b id="chMini"></b></div>
+          <div class="next" id="chNextRow" hidden>Up next<b id="chNext"></b></div>
+        </div>
+        <ol class="parts" id="chParts" aria-label="Chapter parts"></ol>
+      </div>
+    </div>
+    <div class="quick">
+      <div class="panel" data-go="characters" role="button" tabindex="0">
+        <div class="ph"><span>Open characters</span><b>Claim</b></div>
+        <div class="bignum" id="qAvail">0</div>
+        <p>characters are unclaimed and ready for a player.</p>
+      </div>
+      <div class="panel" data-go="events" role="button" tabindex="0">
+        <div class="ph"><span>Next event</span><b id="qEvDate">—</b></div>
+        <h3 id="qEvTitle" style="font-size:20px">No events scheduled</h3>
+        <p id="qEvMeta"></p>
+      </div>
+      <div class="panel" data-go="lore" role="button" tabindex="0">
+        <div class="ph"><span>Latest case file</span><b id="qLoreNo">—</b></div>
+        <h3 id="qLoreTitle" style="font-size:20px">No files yet</h3>
+        <p id="qLoreCat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section class="view" id="v-characters" hidden>
+    <div class="secthead">
+      <div><span class="eyebrow">Program 02 · Identity database</span><h2 class="sec">Characters</h2>
+      <p>Every character on the server, who holds them, and whether that player is still active. Select a file to open the full dossier.</p>
+      <p class="hint staff-only blockish" style="color:var(--amber);margin-top:8px">STAFF TIP · Drag an image from your computer onto any card to set its portrait.</p></div>
+      <button class="btn warn staff-only" id="addCharBtn">+ New character</button>
+    </div>
+    <div class="filters">
+      <div class="field search"><label for="q">Search</label><input class="inp" id="q" type="search" placeholder="Name, alias or player"></div>
+      <div class="field"><span class="flabel">Status</span>
+        <div class="seg" id="statusSeg">
+          <button data-s="all" aria-pressed="true">All</button>
+          <button data-s="available" aria-pressed="false">Available</button>
+          <button data-s="claimed" aria-pressed="false">Claimed</button>
+          <button data-s="reserved" aria-pressed="false">Reserved</button>
+        </div>
+      </div>
+      <div class="field"><label for="facSel">Affiliation</label>
+        <select class="inp" id="facSel"><option value="">All affiliations</option></select></div>
+      <div class="field"><label for="actSel">Player status</label>
+        <select class="inp" id="actSel"><option value="">Any</option><option value="active">Active</option><option value="loa">LOA</option><option value="inactive">Inactive</option></select></div>
+      <span class="count" id="rosterCount"></span>
+    </div>
+    <div class="roster" id="roster"></div>
+  </section>
+
+  <!-- LORE -->
+  <section class="view" id="v-lore" hidden>
+    <div class="secthead">
+      <div><span class="eyebrow">Program 03 · Case archive</span><h2 class="sec">Lore</h2>
+      <p>The history of the city as our players have written it, filed in the order it happened.</p></div>
+      <button class="btn warn staff-only" id="addLoreBtn">+ New case file</button>
+    </div>
+    <div class="lore-list" id="loreList"></div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="view" id="v-events" hidden>
+    <div class="secthead">
+      <div><span class="eyebrow">Program 04 · Operations calendar</span><h2 class="sec">Events</h2>
+      <p>Server-wide storylines, community nights and staff-run scenes. Times are Central.</p></div>
+      <button class="btn warn staff-only" id="addEvBtn">+ New event</button>
+    </div>
+    <div class="ev-cols">
+      <div class="panel"><div class="ph"><span>Upcoming</span><b id="evUpCount">0</b></div><div id="evUp"></div></div>
+      <div class="panel"><div class="ph"><span>Past operations</span><b id="evPastCount">0</b></div><div id="evPast"></div></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="v-stats" hidden>
+    <div class="secthead">
+      <div><span class="eyebrow">Program 05 · Network telemetry</span><h2 class="sec">Server Stats</h2>
+      <p>Population and roster health. Roster figures update live from the character database.</p></div>
+      <button class="btn warn staff-only" id="editStatsBtn">Update server stats</button>
+    </div>
+    <div class="stat-tiles">
+      <div class="panel tile"><div class="ph"><span>Players online</span><span class="status-pill"><span class="dot" id="sDot"></span><span id="sStatus">—</span></span></div><div class="bignum" id="sOnline">0</div><div class="sub" id="sMax">of 0 slots</div></div>
+      <div class="panel tile"><div class="ph"><span>24h peak</span></div><div class="bignum" id="sPeak">0</div><div class="sub">players at once</div></div>
+      <div class="panel tile"><div class="ph"><span>Characters</span></div><div class="bignum" id="sChars">0</div><div class="sub" id="sCharsSub">on the roster</div></div>
+      <div class="panel tile"><div class="ph"><span>Active players</span></div><div class="bignum" id="sActive">0</div><div class="sub">holding a character</div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="panel chart"><div class="ph"><span>Daily peak players · last 7 days</span><b id="chartMax"></b></div><div id="chartBox"></div></div>
+      <div class="panel"><div class="ph"><span>Roster breakdown</span></div><div class="hbars" id="hbars"></div></div>
+    </div>
+    <p class="updated" id="sUpdated"></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="fname"><span id="footName">ARKHAM ROLEPLAY</span><span id="footOwners"></span></span>
+  <a class="btn sheet" href="https://docs.google.com/spreadsheets/d/1E2xTEtp75-nuA-xR9fRPDLe_pBXd-gsp9wvn8Fsscfc/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Character Claim Sheet ↗</a>
+  <span class="legal"><span>Unofficial fan roleplay community · Not affiliated with DC or Rocksteady</span><span>Characters &amp; artwork © DC — credited on each portrait.</span></span>
+</footer>
+
+<div class="scrim" id="scrim" hidden><div class="modal panel" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="scrim" id="cropScrim" hidden style="z-index:70"><div class="modal panel" id="cropModal" role="dialog" aria-modal="true" style="width:min(720px,100%)"></div></div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="sweep-line" aria-hidden="true"></div>
+
+<script type="application/json" id="hubData">{"settings":{"about":"Arkham RP is a FiveM roleplay server set in a Gotham that never sleeps. Claim a character from the roster, build their story, and cross paths with heroes, villians, vigilantes, the GCPD, and everything in-between.\n\nNew here? Find an open character, then follow the claim steps on our Discord.","claimHow":"Open a ticket in the Arkham RP Discord with the character's name and a short pitch. Staff reply within 48 hours.","eyebrow":"Gotham City · FiveM Roleplay","motd":"NOW PLAYING: CHAPTER ONE — THE AGE OF HEROES · MINI EVENT: THE JUDAS CONTRACT","notice":"","serverName":"Arkham Roleplay","tagline":"A living Gotham, written by the people who play in it.","owners":"Murky & Kspoon99","chapterLabel":"Chapter One","chapterTitle":"The Age of Heroes","chapterNote":"Now playing. Each chapter runs two weeks to a month.","chapterEvent":"The Judas Contract","chapterNext":"Chapter Two — Blackest Night · January 2027","discord":"https://discord.gg/VrZD4qcuV"},"stats":{"connect":"","history":[],"maxPlayers":48,"peak24h":null,"playersOnline":null,"serverStatus":"online","updatedAt":"2026-11-30T22:01:00-05:00","uptime":""},"characters":[{"activity":"","alias":"BLOODHOUND","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Harvey_Bullock_%28Prime_Earth%29","dateClaimed":"","faction":"Citizen","name":"HARVEY BULLOCK","portrait":"p/21bn923oyxiw49d1uwft.jpg","realName":"DETECTIVE","status":"available","updatedAt":"2026-11-03T19:45:13.335Z","id":"21bn923oyxiw49d1uwft","portraitSrc":"o/21bn923oyxiw49d1uwft.jpg"},{"activity":"","alias":"KILLER OF SUPERMAN","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/doomsday","dateClaimed":"","faction":"Villain","name":"DOOMSDAY","portrait":"p/4ag9w55vtcohk5a4uv5i.jpg","realName":"THE ULTIMATE","status":"available","updatedAt":"2026-11-03T19:28:49.898Z","id":"4ag9w55vtcohk5a4uv5i","portraitSrc":""},{"activity":"","alias":"SUPERDOG","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/krypto","dateClaimed":"","faction":"Hero","name":"KRYPTO","portrait":"p/5fymxz3midg5e15o6cfj.jpg","realName":"BARK KENT","status":"available","updatedAt":"2026-11-03T17:36:38.314Z","id":"5fymxz3midg5e15o6cfj","portraitSrc":"o/5fymxz3midg5e15o6cfj.jpg"},{"activity":"","alias":"LORD HAVOK","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/maxwell-lord","dateClaimed":"","faction":"Citizen","name":"MAXWELL LORD","portrait":"p/88ds1dis94p3um2myq9o.jpg","realName":"BLACK KING","status":"available","updatedAt":"2026-11-03T19:02:43.515Z","id":"88ds1dis94p3um2myq9o","portraitSrc":"o/88ds1dis94p3um2myq9o.jpg"},{"activity":"","alias":"MONEYSPIDER","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Anarky","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Anarky","portrait":"p/anarky.jpg","realName":"LONNIE MACHIN","status":"available","updatedAt":"2026-11-02T02:31:45.212Z","id":"anarky","portraitSrc":""},{"activity":"","alias":"The Young Atlantean","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://hero.fandom.com/wiki/Aqualad_%28Jackson_Hyde%29","dateClaimed":"","faction":"Hero","name":"Aqualad","portrait":"p/aqualad.jpg","realName":"jackson hyde","status":"available","updatedAt":"2026-11-02T03:25:06.259Z","id":"aqualad","portraitSrc":""},{"activity":"","alias":"King of the Seven Seas","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Aquaman_(Arthur_Curry)?file=Aquaman_Vol_7_7_Textless.jpg","dateClaimed":"","faction":"Hero","name":"Aquaman","portrait":"p/aquaman.jpg","realName":"Arthur Curry","status":"available","updatedAt":"2026-11-03T20:36:51.452Z","id":"aquaman","portraitSrc":"o/aquaman.jpg"},{"activity":"","alias":"Speedy","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Roy_Harper_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"Arsenal","portrait":"p/arsenal.jpg","realName":"Roy Harper","status":"available","updatedAt":"2026-11-03T20:38:33.038Z","id":"arsenal","portraitSrc":"o/arsenal.jpg"},{"alias":"Nuklon","credit":"","creditUrl":"https://www.dc.com/characters/atom-smasher","faction":"Hero","name":"Atom Smasher","realName":"Albert Rothstein","status":"available","id":"atom-smasher","portrait":"p/atom-smasher.jpg","portraitSrc":"o/atom-smasher.jpg"},{"activity":"","alias":"The Sword of St. Dumas","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Jean-Paul_Valley_%28New_Earth%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Azrael","portrait":"p/azrael-jean-paul-valley-jr.jpg","realName":"Jean-Paul Valley Jr.","status":"available","updatedAt":"2026-11-03T19:21:05.039Z","id":"azrael-jean-paul-valley-jr","portraitSrc":""},{"activity":"","alias":"King of Santa Prisca","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dcuniverseinfinite.com/collections/gtk-bane","dateClaimed":"","faction":"Villain","name":"Bane","portrait":"p/bane.jpg","realName":"The Man Who Broke the Bat","status":"available","updatedAt":"2026-11-03T19:22:15.129Z","id":"bane","portraitSrc":"o/bane.jpg"},{"activity":"","alias":"Oracle","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Barbara_Gordon","dateClaimed":"","faction":"Hero","name":"Batgirl","portrait":"p/batgirl-barbara-gordon.jpg","realName":"Barbara Gordon","status":"available","updatedAt":"2026-11-03T20:39:04.215Z","id":"batgirl-barbara-gordon","portraitSrc":"o/batgirl-barbara-gordon.jpg"},{"activity":"","alias":"Oracle","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Cassandra_Cain_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"Batgirl","portrait":"p/batgirl-cassandra-cain.jpg","realName":"Cassandra Cain","status":"available","updatedAt":"2026-11-03T19:22:42.320Z","id":"batgirl-cassandra-cain","portraitSrc":""},{"activity":"active","alias":"THE DARK KNIGHT","associations":"","bio":"","claimedBy":"MURKIZZLE","credit":"","creditUrl":"https://dc.fandom.com/wiki/Batman_%28Bruce_Wayne%29","dateClaimed":"2026-11-30","faction":"Hero","name":"Batman","portrait":"p/batman.jpg","realName":"BRUCE WAYNE","status":"claimed","updatedAt":"2026-11-30T21:45:00-05:00","id":"batman","portraitSrc":""},{"alias":"The Bat of Gotham","credit":"","creditUrl":"https://www.dc.com/characters/batwoman","faction":"Hero","name":"Batwoman","realName":"Kate Kane","status":"available","id":"batwoman","portrait":"p/batwoman.jpg","portraitSrc":"o/batwoman.jpg"},{"alias":"Changeling","credit":"","creditUrl":"https://www.dc.com/characters/beast-boy","faction":"Hero","name":"Beast Boy","realName":"Garfield Logan","status":"available","id":"beast-boy","portrait":"p/beast-boy.jpg","portraitSrc":"o/beast-boy.jpg"},{"activity":"","alias":"Champion of Kahndaq","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Teth-Adam_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"Black Adam","portrait":"p/black-adam.jpg","realName":"Teth-Adam","status":"available","updatedAt":"2026-11-03T20:40:00.896Z","id":"black-adam","portraitSrc":"o/black-adam.jpg"},{"activity":"","alias":"The Scarab Hunter","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Black_Beetle_%28Earth-16%29","dateClaimed":"","faction":"Villain","name":"Black Beetle","portrait":"p/black-beetle.jpg","realName":"The Beetle of the Future","status":"available","updatedAt":"2026-11-03T19:23:19.325Z","id":"black-beetle","portraitSrc":""},{"alias":"The Hero of Freeland","credit":"","creditUrl":"https://www.dc.com/characters/black-lightning","faction":"Hero","name":"Black Lightning","realName":"Jefferson Pierce","status":"available","id":"black-lightning","portrait":"p/black-lightning.jpg","portraitSrc":"o/black-lightning.jpg"},{"activity":"","alias":"Terror of the Seas","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/David_Hyde_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"Black Manta","portrait":"p/black-manta.jpg","realName":"David Hyde","status":"available","updatedAt":"2026-11-03T20:40:42.284Z","id":"black-manta","portraitSrc":"o/black-manta.jpg"},{"alias":"The False Face","credit":"","creditUrl":"https://www.dc.com/characters/black-mask","faction":"Villain","name":"Black Mask","realName":"Roman Sionis","status":"available","id":"black-mask","portrait":"p/black-mask.jpg","portraitSrc":"o/black-mask.jpg"},{"alias":"The Weapons Master","credit":"","creditUrl":"https://www.dc.com/characters/bloodsport","faction":"Villain","name":"Bloodsport","realName":"Robert DuBois","status":"available","id":"bloodsport","portrait":"p/bloodsport.jpg","portraitSrc":"o/bloodsport.jpg"},{"activity":"","alias":"Bearer of the Scarab","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Blue_Beetle","dateClaimed":"","faction":"Hero","name":"Blue Beetle","portrait":"p/blue-beetle-jaime-reyes.jpg","realName":"Jaime Reyes","status":"available","updatedAt":"2026-11-03T20:41:02.351Z","id":"blue-beetle-jaime-reyes","portraitSrc":"o/blue-beetle-jaime-reyes.jpg"},{"activity":"","alias":"Beetle","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Theodore_Kord_%28Prime_Earth%29","dateClaimed":"","faction":"Hero","name":"Blue Beetle","portrait":"p/blue-beetle-ted-kord.jpg","realName":"Ted Kord","status":"available","updatedAt":"2026-11-03T19:24:55.237Z","id":"blue-beetle-ted-kord","portraitSrc":""},{"activity":"","alias":"REPULSE","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dcuguide.com/Lex_Luthor_Chronology","dateClaimed":"","faction":"Villain","name":"LEX LUTHOR","portrait":"p/bzjxnf0y86t1ydwjxjoo.jpg","realName":"ALEXANDER JOSEPH LUTHOR","status":"available","updatedAt":"2026-11-03T19:48:47.322Z","id":"bzjxnf0y86t1ydwjxjoo","portraitSrc":"o/bzjxnf0y86t1ydwjxjoo.jpg"},{"alias":"Digger","credit":"","creditUrl":"https://www.dc.com/characters/captain-boomerang","faction":"Villain","name":"Captain Boomerang","realName":"George Harkness","status":"available","id":"captain-boomerang","portrait":"p/captain-boomerang.jpg","portraitSrc":"o/captain-boomerang.jpg"},{"activity":"","alias":"The Princess of Plunder","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Selina_Kyle_%28New_Earth%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Catwoman","portrait":"p/catwoman.jpg","realName":"Selina Kyle","status":"available","updatedAt":"2026-11-03T20:41:54.599Z","id":"catwoman","portraitSrc":"o/catwoman.jpg"},{"alias":"The Living Clay","credit":"","creditUrl":"https://www.dc.com/characters/clayface","faction":"Villain","name":"Clayface","realName":"Matt Hagen","status":"available","id":"clayface-matt-hagen","portrait":"p/clayface-matt-hagen.jpg","portraitSrc":"o/clayface-matt-hagen.jpg"},{"activity":"","alias":"The Count","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Count_Vertigo","dateClaimed":"","faction":"Villain","name":"Count Vertigo","portrait":"p/count-vertigo.jpg","realName":"Werner Zytle","status":"available","updatedAt":"2026-11-03T19:25:26.721Z","id":"count-vertigo","portraitSrc":""},{"activity":"","alias":"The Cackling Crusader","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Jack_Ryder_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"Creeper","portrait":"p/creeper-jack-ryder.jpg","realName":"Jack Ryder","status":"available","updatedAt":"2026-11-03T19:25:45.523Z","id":"creeper-jack-ryder","portraitSrc":""},{"activity":"","alias":"victory vic","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/blog/2018/08/09/breaking-news-cyborg-powers-up-dc-universes-doom-patrol","dateClaimed":"","faction":"Hero","name":"Cyborg","portrait":"p/cyborg.jpg","realName":"Victor Stone","status":"available","updatedAt":"2026-11-03T20:42:16.176Z","id":"cyborg","portraitSrc":"o/cyborg.jpg"},{"activity":"","alias":"The Living Bomb","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Damage","dateClaimed":"","faction":"Hero","name":"Damage","portrait":"p/damage-grant-emerson.jpg","realName":"Grant Emerson","status":"available","updatedAt":"2026-11-03T19:26:12.108Z","id":"damage-grant-emerson","portraitSrc":""},{"alias":"The Man Who Never Misses","credit":"","creditUrl":"https://www.dc.com/characters/deadshot","faction":"Villain","name":"Deadshot","realName":"Floyd Lawton","status":"available","id":"deadshot","portrait":"p/deadshot.jpg","portraitSrc":"o/deadshot.jpg"},{"alias":"The Terminator","credit":"","creditUrl":"https://www.dc.com/characters/deathstroke","faction":"Villain","name":"Deathstroke","realName":"Slade Wilson","status":"available","id":"deathstroke","portrait":"p/deathstroke.jpg","portraitSrc":"o/deathstroke.jpg"},{"activity":"","alias":"The Surgeon of Gotham","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Dollmaker","dateClaimed":"","faction":"Villain","name":"Dollmaker","portrait":"p/dollmaker.jpg","realName":"Barton Mathis","status":"available","updatedAt":"2026-11-03T19:28:23.540Z","id":"dollmaker","portraitSrc":""},{"activity":"","alias":"Avatar of Order","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://heroes-and-villain.fandom.com/wiki/Dove_%28Dawn_Granger%29","dateClaimed":"","faction":"Hero","name":"Dove","portrait":"p/dove.jpg","realName":"Dawn Granger","status":"available","updatedAt":"2026-11-03T19:34:40.500Z","id":"dove","portraitSrc":"o/dove.jpg"},{"activity":"","alias":"The Poisoner","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/blog/2014/03/11/three-things-we-know-about-doctor-death","dateClaimed":"","faction":"Villain","name":"Dr. Death","portrait":"p/dr-death.jpg","realName":"Karl Hellfern","status":"available","updatedAt":"2026-11-03T19:34:59.911Z","id":"dr-death","portraitSrc":"o/dr-death.jpg"},{"activity":"","alias":"Master of Dreams","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/John_Dee_%28New_Earth%29","dateClaimed":"","faction":"Villain","name":"Dr. Destiny","portrait":"p/dr-destiny.jpg","realName":"John Dee","status":"available","updatedAt":"2026-11-03T19:35:21.903Z","id":"dr-destiny","portraitSrc":"o/dr-destiny.jpg"},{"activity":"","alias":"The Human Taser","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Lester_Buchinsky_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"Electrocutioner","portrait":"p/electrocutioner.jpg","realName":"Lester Buchinsky","status":"available","updatedAt":"2026-11-03T19:36:09.087Z","id":"electrocutioner","portraitSrc":"o/electrocutioner.jpg"},{"alias":"The Witch","credit":"","creditUrl":"https://www.dc.com/characters/enchantress","faction":"Villain","name":"Enchantress","realName":"June Moone","status":"available","id":"enchantress","portrait":"p/enchantress.jpg","portraitSrc":"o/enchantress.jpg"},{"activity":"","alias":"IRON OWL","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Helena_Bertinelli_%28New_Earth%29","dateClaimed":"","faction":"Villain","name":"HUNTRESS","portrait":"p/euhir3090aa01678gd5o.jpg","realName":"HELENA BERTINELLI","status":"available","updatedAt":"2026-11-03T19:46:48.100Z","id":"euhir3090aa01678gd5o","portraitSrc":"o/euhir3090aa01678gd5o.jpg"},{"activity":"","alias":"The Pyromaniac","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://villains.fandom.com/wiki/Firefly_%28DC%29","dateClaimed":"","faction":"Villain","name":"Firefly","portrait":"p/firefly.jpg","realName":"Garfield Lynns","status":"available","updatedAt":"2026-11-03T19:36:38.791Z","id":"firefly","portraitSrc":"o/firefly.jpg"},{"alias":"The Nuclear Man","credit":"","creditUrl":"https://www.dc.com/characters/firestorm","faction":"Hero","name":"Firestorm","realName":"Ronnie Raymond","status":"available","id":"firestorm","portrait":"p/firestorm.jpg","portraitSrc":"o/firestorm.jpg"},{"alias":"The Kryptonian Warlord","credit":"","creditUrl":"https://www.dc.com/characters/zod","faction":"Villain","name":"General Zod","realName":"Dru-Zod","status":"available","id":"general-zod","portrait":"p/general-zod.jpg","portraitSrc":"o/general-zod.jpg"},{"activity":"","alias":"The Ghost","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Minhkhoa_Khan_%28Prime_Earth%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Ghost-Maker","portrait":"p/ghost-maker.jpg","realName":"Minhkhoa Khan","status":"available","updatedAt":"2026-11-03T19:38:57.954Z","id":"ghost-maker","portraitSrc":"o/ghost-maker.jpg"},{"alias":"King of Gorilla City","credit":"","creditUrl":"https://www.dc.com/characters/gorilla-grodd","faction":"Villain","name":"Gorilla Grodd","realName":"The Super-Gorilla","status":"available","id":"gorilla-grodd","portrait":"p/gorilla-grodd.jpg","portraitSrc":"o/gorilla-grodd.jpg"},{"activity":"","alias":"The Emerald Archer","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Green_Arrow_%28Oliver_Queen%29","dateClaimed":"","faction":"Hero","name":"GREEN ARROW","portrait":"p/green-arrow.jpg","realName":"OLIVER QUEEN","status":"available","updatedAt":"2026-11-30T21:45:00-05:00","id":"green-arrow","portraitSrc":""},{"activity":"","alias":"Sentinel","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Alan_Scott_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"Green Lantern","portrait":"p/green-lantern-alan-scott.jpg","realName":"Alan Scott","status":"available","updatedAt":"2026-11-03T19:39:30.567Z","id":"green-lantern-alan-scott","portraitSrc":"o/green-lantern-alan-scott.jpg"},{"activity":"","alias":"Warrior","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/blog/2021/04/30/hbo-maxs-green-lantern-series-finds-its-guy-gardner","dateClaimed":"","faction":"Hero","name":"Green Lantern","portrait":"p/green-lantern-guy-gardner.jpg","realName":"Guy Gardner","status":"available","updatedAt":"2026-11-03T19:40:00.980Z","id":"green-lantern-guy-gardner","portraitSrc":"o/green-lantern-guy-gardner.jpg"},{"activity":"active","alias":"THE EMERALD KNIGHT","associations":"","bio":"","claimedBy":"KSPOON89","credit":"","creditUrl":"https://dc.fandom.com/wiki/Green_Lantern_%28Hal_Jordan%29","dateClaimed":"2026-10-15","faction":"Hero","name":"Green Lantern","portrait":"p/green-lantern-hal-jordan.jpg","realName":"Hal Jordan","status":"claimed","updatedAt":"2026-11-02T02:36:09.437Z","id":"green-lantern-hal-jordan","portraitSrc":""},{"alias":"The Architect","credit":"","creditUrl":"https://www.dc.com/characters/john-stewart","faction":"Hero","name":"Green Lantern","realName":"John Stewart","status":"available","id":"green-lantern-john-stewart","portrait":"p/green-lantern-john-stewart.jpg","portraitSrc":"o/green-lantern-john-stewart.jpg"},{"activity":"","alias":"Drill Sergeant of the Corps","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Kilowog_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"Green Lantern","portrait":"p/green-lantern-kilowog.jpg","realName":"Kilowog","status":"available","updatedAt":"2026-11-03T19:40:57.083Z","id":"green-lantern-kilowog","portraitSrc":"o/green-lantern-kilowog.jpg"},{"activity":"","alias":"Ion","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://hero.fandom.com/wiki/Green_Lantern_%28Kyle_Rayner%29","dateClaimed":"","faction":"Hero","name":"Green Lantern","portrait":"p/green-lantern-kyle-rayner.jpg","realName":"Kyle Rayner","status":"available","updatedAt":"2026-11-03T19:41:44.237Z","id":"green-lantern-kyle-rayner","portraitSrc":"o/green-lantern-kyle-rayner.jpg"},{"activity":"","alias":"The Clown Princess","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dccontinuityproject.com/harley-quinn.html","dateClaimed":"","faction":"Villain","name":"Harley Quinn","portrait":"p/harley-quinn.jpg","realName":"Dr. Harleen Quinzel","status":"available","updatedAt":"2026-11-03T19:44:16.072Z","id":"harley-quinn","portraitSrc":"o/harley-quinn.jpg"},{"activity":"","alias":"Avatar of Chaos","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://en.wikipedia.org/wiki/Hank_Hall","dateClaimed":"","faction":"Hero","name":"Hawk","portrait":"p/hawk.jpg","realName":"Hank Hall","status":"available","updatedAt":"2026-11-03T19:45:39.548Z","id":"hawk","portraitSrc":"o/hawk.jpg"},{"alias":"Hawkwoman","credit":"","creditUrl":"https://www.dc.com/characters/hawkgirl","faction":"Hero","name":"Hawkgirl","realName":"Shayera Hol","status":"available","id":"hawkgirl","portrait":"p/hawkgirl.jpg","portraitSrc":"o/hawkgirl.jpg"},{"activity":"","alias":"The Architect of Arkham City","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Hugo_Strange_%28New_Earth%29","dateClaimed":"","faction":"Citizen","name":"Hugo Strange","portrait":"p/hugo-strange.jpg","realName":"Dr. Hugo Strange","status":"available","updatedAt":"2026-11-03T19:46:14.192Z","id":"hugo-strange","portraitSrc":"o/hugo-strange.jpg"},{"alias":"The Silent Stalker","credit":"","creditUrl":"https://www.dc.com/characters/hush","faction":"Villain","name":"Hush","realName":"Thomas Elliot","status":"available","id":"hush","portrait":"p/hush.jpg","portraitSrc":"o/hush.jpg"},{"alias":"The Hellblazer","credit":"","creditUrl":"https://www.dc.com/characters/john-constantine","faction":"Anti-Hero/Vigilante","name":"John Constantine","realName":"John Constantine","status":"available","id":"john-constantine","portrait":"p/john-constantine.jpg","portraitSrc":"o/john-constantine.jpg"},{"activity":"","alias":"Wally II","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/kid-flash","dateClaimed":"","faction":"Hero","name":"Kid Flash","portrait":"p/kid-flash-wallace-west.jpg","realName":"Wallace West","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"kid-flash-wallace-west","portraitSrc":"o/kid-flash-wallace-west.jpg"},{"alias":"The Beast of the Sewers","credit":"","creditUrl":"https://www.dc.com/characters/killer-croc","faction":"Villain","name":"Killer Croc","realName":"Waylon Jones","status":"available","id":"killer-croc","portrait":"p/killer-croc.jpg","portraitSrc":"o/killer-croc.jpg"},{"activity":"","alias":"Charaxes","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://batman.fandom.com/wiki/Killer_Moth","dateClaimed":"","faction":"Villain","name":"Killer Moth","portrait":"p/killer-moth.jpg","realName":"Drury Walker","status":"available","updatedAt":"2026-11-03T19:48:07.557Z","id":"killer-moth","portraitSrc":"o/killer-moth.jpg"},{"alias":"Son of the Shark God","credit":"","creditUrl":"https://www.dc.com/characters/king-shark","faction":"Villain","name":"King Shark","realName":"Nanaue","status":"available","id":"king-shark","portrait":"p/king-shark.jpg","portraitSrc":"o/king-shark.jpg"},{"activity":"","alias":"THE DEVIL","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Chato_Santana_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"EL DIABLO","portrait":"p/kshoxbpj63ckiccxov4o.jpg","realName":"CHATO SANTANA","status":"available","updatedAt":"2026-11-03T19:35:46.972Z","id":"kshoxbpj63ckiccxov4o","portraitSrc":"o/kshoxbpj63ckiccxov4o.jpg"},{"alias":"The Shock Jock","faction":"Villain","name":"Livewire","realName":"Leslie Willis","status":"available","id":"livewire","portrait":"p/livewire.jpg","portraitSrc":"o/livewire.jpg"},{"activity":"","alias":"The Hatter","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dccontinuityproject.com/mad-hatter.html","dateClaimed":"","faction":"Villain","name":"Mad Hatter","portrait":"p/mad-hatter.jpg","realName":"Jervis Tetch","status":"available","updatedAt":"2026-11-03T19:50:09.652Z","id":"mad-hatter","portraitSrc":"o/mad-hatter.jpg"},{"activity":"","alias":"John Jones","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dccontinuityproject.com/martian-manhunter.html","dateClaimed":"","faction":"Hero","name":"Martian Manhunter","portrait":"p/martian-manhunter.jpg","realName":"J'onn J'onzz","status":"available","updatedAt":"2026-11-03T19:51:02.506Z","id":"martian-manhunter","portraitSrc":"o/martian-manhunter.jpg"},{"alias":"The Third-Smartest Man in the World","credit":"","creditUrl":"https://www.dc.com/characters/mister-terrific","faction":"Hero","name":"Mister Terrific","realName":"Michael Holt","status":"available","id":"mister-terrific","portrait":"p/mister-terrific.jpg","portraitSrc":"o/mister-terrific.jpg"},{"alias":"The Man of Ice","credit":"","creditUrl":"https://www.dc.com/characters/mister-freeze","faction":"Villain","name":"Mr. Freeze","realName":"Dr. Victor Fries","status":"available","id":"mr-freeze","portrait":"p/mr-freeze.jpg","portraitSrc":"o/mr-freeze.jpg"},{"activity":"","alias":"BLACK SIREN","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Black_Canary","dateClaimed":"","faction":"Hero","name":"BLACK CANARY","portrait":"p/n15fgibbtosmz55hp3nt.jpg","realName":"DINAH LAUREL LANCE","status":"available","updatedAt":"2026-11-03T20:40:20.672Z","id":"n15fgibbtosmz55hp3nt","portraitSrc":"o/n15fgibbtosmz55hp3nt.jpg"},{"activity":"","alias":"THE WINGED AVENGER","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/hawkman","dateClaimed":"","faction":"Hero","name":"HAWKMAN","portrait":"p/n1ewp0o5wenf9m95f92r.jpg","realName":"CARTER HALL","status":"available","updatedAt":"2026-11-03T17:25:51.320Z","id":"n1ewp0o5wenf9m95f92r","portraitSrc":"o/n1ewp0o5wenf9m95f92r.jpg"},{"activity":"","alias":"PENNY-ONE","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"","dateClaimed":"","faction":"Citizen","name":"ALFRED PENNYWORTH","portrait":"p/nbl94rhwuudw2ts3085o.jpg","realName":"THADDEUS CRANE","status":"available","updatedAt":"2026-11-03T17:20:31.584Z","id":"nbl94rhwuudw2ts3085o","portraitSrc":""},{"activity":"active","alias":"The Original Boy Wonder","associations":"","bio":"","claimedBy":"DARK","credit":"","creditUrl":"https://dc.fandom.com/wiki/Nightwing","dateClaimed":"2026-11-30","faction":"Hero","name":"Nightwing","portrait":"p/nightwing-dick-grayson.jpg","realName":"Dick Grayson","status":"claimed","updatedAt":"2026-11-30T21:45:00-05:00","id":"nightwing-dick-grayson","portraitSrc":"o/nightwing-dick-grayson.jpg"},{"alias":"King Orm","credit":"","creditUrl":"https://www.dc.com/characters/ocean-master","faction":"Villain","name":"Ocean Master","realName":"Orm Marius","status":"available","id":"ocean-master","portrait":"p/ocean-master.jpg","portraitSrc":"o/ocean-master.jpg"},{"activity":"","alias":"The idiot","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Christopher_Smith_%28Prime_Earth%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Peacemaker","portrait":"p/peacemaker.jpg","realName":"Christopher Smith","status":"available","updatedAt":"2026-11-03T19:52:30.399Z","id":"peacemaker","portraitSrc":"o/peacemaker.jpg"},{"activity":"","alias":"Queen of the Green","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/graphic-novels/poison-ivy-2022/poison-ivy-vol-5-human-botany","dateClaimed":"","faction":"Villain","name":"Poison Ivy","portrait":"p/poison-ivy.jpg","realName":"Dr. Pamela Isley","status":"available","updatedAt":"2026-11-03T19:55:04.508Z","id":"poison-ivy","portraitSrc":"o/poison-ivy.jpg"},{"activity":"","alias":"The Surgeon of Swine","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/blog/2019/01/09/professor-pyg-will-make-you-r-nightmares-perfect","dateClaimed":"","faction":"Villain","name":"Professor Pyg","portrait":"p/professor-pyg.jpg","realName":"Lazlo Valentin","status":"available","updatedAt":"2026-11-03T20:19:56.119Z","id":"professor-pyg","portraitSrc":"o/professor-pyg.jpg"},{"alias":"The Reverse-Flash","credit":"","creditUrl":"https://www.dc.com/characters/reverse-flash","faction":"Villain","name":"Professor Zoom","realName":"Eobard Thawne","status":"available","id":"professor-zoom","portrait":"p/professor-zoom.jpg","portraitSrc":"o/professor-zoom.jpg"},{"alias":"Leader of the League of Assassins","credit":"","creditUrl":"https://www.dc.com/characters/ras-al-ghul","faction":"Villain","name":"Ra's al Ghul","realName":"The Demon's Head","status":"available","id":"ra-s-al-ghul","portrait":"p/ra-s-al-ghul.jpg","portraitSrc":"o/ra-s-al-ghul.jpg"},{"activity":"","alias":"Daughter of Trigon","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/raven","dateClaimed":"","faction":"Hero","name":"Raven","portrait":"p/raven.jpg","realName":"Rachel Roth","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"raven","portraitSrc":"o/raven.jpg"},{"activity":"","alias":"The Mystery Titan","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/blog/2021/02/08/solving-for-x-a-teen-titans-cold-case","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Red X","portrait":"p/red-x.jpg","realName":"The Masked Thief","status":"available","updatedAt":"2026-11-03T20:20:45.475Z","id":"red-x","portraitSrc":"o/red-x.jpg"},{"activity":"","alias":"THE LAST CZARNIAN","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/lobo","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"LOBO","portrait":"p/rjre31qvq61zn3wo4ga6.jpg","realName":"THE MAIN MAN","status":"available","updatedAt":"2026-11-03T17:40:06.383Z","id":"rjre31qvq61zn3wo4ga6","portraitSrc":"o/rjre31qvq61zn3wo4ga6.jpg"},{"alias":"Red Robin","credit":"","creditUrl":"https://www.dc.com/characters/tim-drake","faction":"Hero","name":"Robin","realName":"Tim Drake","status":"available","id":"robin-tim-drake","portrait":"p/robin-tim-drake.jpg","portraitSrc":"o/robin-tim-drake.jpg"},{"activity":"","alias":"The Masked Vigilante","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Walter_Kovacs_%28Watchmen%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Rorschach","portrait":"p/rorschach.jpg","realName":"Walter Kovacs","status":"available","updatedAt":"2026-11-03T20:21:11.997Z","id":"rorschach","portraitSrc":"o/rorschach.jpg"},{"activity":"active","alias":"MASTER OF FEAR","associations":"","bio":"","claimedBy":"KNEELFORNEGAN","credit":"","creditUrl":"https://www.dc.com/characters/scarecrow","dateClaimed":"2026-10-30","faction":"Villain","name":"Scarecrow","portrait":"p/scarecrow.jpg","realName":"DR. JONATHAN CRANE","status":"claimed","updatedAt":"2026-11-02T02:54:24.032Z","id":"scarecrow","portraitSrc":""},{"alias":"Captain Marvel","credit":"","creditUrl":"https://www.dc.com/characters/shazam","faction":"Hero","name":"Shazam","realName":"Billy Batson","status":"available","id":"shazam","portrait":"p/shazam.jpg","portraitSrc":"o/shazam.jpg"},{"activity":"","alias":"Laurie Jupiter","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/comics/before-watchmen-2012/before-watchmen-silk-spectre-1","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Silk Spectre","portrait":"p/silk-spectre.jpg","realName":"Laurie Juspeczyk","status":"available","updatedAt":"2026-11-03T20:21:47.642Z","id":"silk-spectre","portraitSrc":"o/silk-spectre.jpg"},{"activity":"","alias":"Founder of the Yellow Lantern Corps","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Thaal_Sinestro_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"Sinestro","portrait":"p/sinestro.jpg","realName":"Thaal Sinestro","status":"available","updatedAt":"2026-11-03T20:34:13.351Z","id":"sinestro","portraitSrc":"o/sinestro.jpg"},{"activity":"","alias":"Born on a Monday","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/solomon-grundy","dateClaimed":"","faction":"Villain","name":"Solomon Grundy","portrait":"p/solomon-grundy.jpg","realName":"Cyrus Gold","status":"available","updatedAt":"2026-11-02T02:57:09.012Z","id":"solomon-grundy","portraitSrc":"o/solomon-grundy.jpg"},{"activity":"","alias":"Dig","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/John_Diggle_%28Prime_Earth%29","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Spartan","portrait":"p/spartan-john-diggle.jpg","realName":"John Diggle","status":"available","updatedAt":"2026-11-03T20:33:44.726Z","id":"spartan-john-diggle","portraitSrc":"o/spartan-john-diggle.jpg"},{"alias":"Kory Anders","credit":"","creditUrl":"https://www.dc.com/characters/starfire","faction":"Hero","name":"Starfire","realName":"Koriand'r","status":"available","id":"starfire","portrait":"p/starfire.jpg","portraitSrc":"o/starfire.jpg"},{"activity":"","alias":"Static Shock","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/static","dateClaimed":"","faction":"Hero","name":"Static","portrait":"p/static.jpg","realName":"Virgil Hawkins","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"static","portraitSrc":"o/static.jpg"},{"activity":"","alias":"Uncle of Darkseid","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/steppenwolf","dateClaimed":"","faction":"Villain","name":"Steppenwolf","portrait":"p/steppenwolf.jpg","realName":"General of Apokolips","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"steppenwolf","portraitSrc":"o/steppenwolf.jpg"},{"alias":"Kon-El","credit":"","creditUrl":"https://www.dc.com/characters/superboy","faction":"Hero","name":"Superboy","realName":"Conner Kent","status":"available","id":"superboy","portrait":"p/superboy.jpg","portraitSrc":"o/superboy.jpg"},{"activity":"","alias":"The Maid of Might","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/supergirl","dateClaimed":"","faction":"Hero","name":"Supergirl","portrait":"p/supergirl.jpg","realName":"Kara Zor-El","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"supergirl","portraitSrc":"o/supergirl.jpg"},{"activity":"active","alias":"The Man of Steel","associations":"","bio":"","claimedBy":"ISSAC","credit":"","creditUrl":"https://dc.fandom.com/wiki/Superman","dateClaimed":"2026-11-30","faction":"Hero","name":"Superman","portrait":"p/superman.jpg","realName":"Clark Kent","status":"claimed","updatedAt":"2026-11-30T21:45:00-05:00","id":"superman","portraitSrc":"o/superman.jpg"},{"alias":"Avatar of the Green","credit":"","creditUrl":"https://www.dc.com/characters/swamp-thing","faction":"Hero","name":"Swamp Thing","realName":"Alec Holland","status":"available","id":"swamp-thing","portrait":"p/swamp-thing.jpg","portraitSrc":"o/swamp-thing.jpg"},{"alias":"Daughter of the Demon","credit":"","creditUrl":"https://www.dc.com/characters/talia-al-ghul","faction":"Villain","name":"Talia al Ghul","realName":"Talia al Ghul","status":"available","id":"talia-al-ghul","portrait":"p/talia-al-ghul.jpg","portraitSrc":"o/talia-al-ghul.jpg"},{"activity":"","alias":"THE ROMAN","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/carmine-falcone","dateClaimed":"","faction":"Citizen","name":"CARMINE FALCONE","portrait":"p/tcnioe3p2g54jfu12pr3.jpg","realName":"DON FALCONE","status":"available","updatedAt":"2026-11-03T16:46:43.035Z","id":"tcnioe3p2g54jfu12pr3","portraitSrc":"o/tcnioe3p2g54jfu12pr3.jpg"},{"activity":"active","alias":"THE FASTEST MAN ALIVE","associations":"","bio":"","claimedBy":"JESSE_PINK9MAN","credit":"","creditUrl":"https://dc.fandom.com/wiki/Flash_(Barry_Allen)","dateClaimed":"2026-10-27","faction":"Hero","name":"The Flash","portrait":"p/the-flash-barry-allen.jpg","realName":"Barry Allen","status":"claimed","updatedAt":"2026-11-02T02:49:26.372Z","id":"the-flash-barry-allen","portraitSrc":""},{"activity":"","alias":"The Golden Guardian","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/James_Harper_%28Prime_Earth%29","dateClaimed":"","faction":"Hero","name":"The Guardian","portrait":"p/the-guardian.jpg","realName":"Jim Harper","status":"available","updatedAt":"2026-11-03T19:42:11.739Z","id":"the-guardian","portraitSrc":"o/the-guardian.jpg"},{"activity":"active","alias":"HARLEQUIN OF HATE","associations":"","bio":"","claimedBy":"FROGEYFB","credit":"","creditUrl":"https://dc.fandom.com/wiki/Joker_%28Prime_Earth%29","dateClaimed":"2026-10-17","faction":"Villain","name":"The Joker","portrait":"p/the-joker.jpg","realName":"CLOWN PRINCE OF CRIME","status":"claimed","updatedAt":"2026-11-02T02:47:07.201Z","id":"the-joker","portraitSrc":""},{"activity":"","alias":"The Gentleman of Crime","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Oswald_Cobblepot_%28Prime_Earth%29","dateClaimed":"","faction":"Villain","name":"The Penguin","portrait":"p/the-penguin.jpg","realName":"Oswald Cobblepot","status":"available","updatedAt":"2026-11-03T19:53:18.002Z","id":"the-penguin","portraitSrc":"o/the-penguin.jpg"},{"alias":"The Prince of Puzzles","credit":"","creditUrl":"https://www.dc.com/characters/riddler","faction":"Villain","name":"The Riddler","realName":"Edward Nygma","status":"available","id":"the-riddler","portrait":"p/the-riddler.jpg","portraitSrc":"o/the-riddler.jpg"},{"activity":"","alias":"Scarface","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://villains.fandom.com/wiki/Ventriloquist_and_Scarface_%28DC%29","dateClaimed":"","faction":"Villain","name":"The Ventriloquist","portrait":"p/the-ventriloquist.jpg","realName":"Arnold Wesker","status":"available","updatedAt":"2026-11-03T20:35:50.421Z","id":"the-ventriloquist","portraitSrc":"o/the-ventriloquist.jpg"},{"alias":"The Fallen White Knight","credit":"","creditUrl":"https://www.dc.com/characters/two-face","faction":"Villain","name":"Two-Face","realName":"Harvey Dent","status":"available","id":"two-face","portrait":"p/two-face.jpg","portraitSrc":"o/two-face.jpg"},{"activity":"","alias":"GOLDSTAR","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://dc.fandom.com/wiki/Michael_Carter_%28New_Earth%29","dateClaimed":"","faction":"Hero","name":"BOOSTER GOLD","portrait":"p/twswhfkhrpoq1dn18lod.jpg","realName":"MICHAEL JON CARTER","status":"available","updatedAt":"2026-11-03T20:41:22.799Z","id":"twswhfkhrpoq1dn18lod","portraitSrc":"o/twswhfkhrpoq1dn18lod.jpg"},{"activity":"","alias":"THE MIGHTY MITE","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://heroes-and-villain.fandom.com/wiki/Atom_%28Ray_Palmer%29","dateClaimed":"","faction":"Hero","name":"ATOM","portrait":"p/u3iojia8xf5qn97i7wa4.jpg","realName":"RAYMOND PALMER","status":"available","updatedAt":"2026-11-03T21:01:19.302Z","id":"u3iojia8xf5qn97i7wa4","portraitSrc":"o/u3iojia8xf5qn97i7wa4.jpg"},{"activity":"","alias":"SON OF THE BAT","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/damian-wayne","dateClaimed":"","faction":"Hero","name":"DAMIAN WAYNE","portrait":"p/uym2g1akakx0f31dnaf7.jpg","realName":"ROBIN","status":"reserved","updatedAt":"2026-11-03T16:58:59.462Z","id":"uym2g1akakx0f31dnaf7","portraitSrc":"o/uym2g1akakx0f31dnaf7.jpg"},{"alias":"Mister Zsasz","credit":"","creditUrl":"https://www.dc.com/characters/victor-zsasz","faction":"Villain","name":"Victor Zsasz","realName":"Victor Zsasz","status":"available","id":"victor-zsasz","portrait":"p/victor-zsasz.jpg","portraitSrc":"o/victor-zsasz.jpg"},{"activity":"","alias":"Peacemaker's Sidekick","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/vigilante","dateClaimed":"","faction":"Anti-Hero/Vigilante","name":"Vigilante","portrait":"p/vigilante.jpg","realName":"Adrian Chase","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"vigilante","portraitSrc":"o/vigilante.jpg"},{"activity":"","alias":"Editor-in-Chief","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/lois-lane","dateClaimed":"","faction":"Citizen","name":"LOIS LANE","portrait":"p/w0trfyt77h9kkjgmwk5q.jpg","realName":"Author X","status":"available","updatedAt":"2026-11-03T18:59:47.115Z","id":"w0trfyt77h9kkjgmwk5q","portraitSrc":"o/w0trfyt77h9kkjgmwk5q.jpg"},{"activity":"","alias":"QUEEN OF ATLANTIS","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/mera","dateClaimed":"","faction":"Hero","name":"MERA","portrait":"p/wjxg6iz1xjsu9jju2prl.jpg","realName":"Y'MERA XEBELLA CHELLA","status":"available","updatedAt":"2026-11-03T19:01:14.512Z","id":"wjxg6iz1xjsu9jju2prl","portraitSrc":"o/wjxg6iz1xjsu9jju2prl.jpg"},{"alias":"The Amazon Princess","credit":"","creditUrl":"https://www.dc.com/characters/wonder-woman","faction":"Hero","name":"Wonder Woman","realName":"Diana Prince","status":"available","id":"wonder-woman","portrait":"p/wonder-woman.jpg","portraitSrc":"o/wonder-woman.jpg"},{"activity":"","alias":"MYSTERYMAN","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/james-gordon","dateClaimed":"","faction":"Citizen","name":"JAMES GORDON","portrait":"p/xhikb02ruaede1tj0b9n.jpg","realName":"COMMISSIONER","status":"available","updatedAt":"2026-11-03T17:29:47.562Z","id":"xhikb02ruaede1tj0b9n","portraitSrc":"o/xhikb02ruaede1tj0b9n.jpg"},{"activity":"","alias":"CRIMSON COMET","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/jay-garrick","dateClaimed":"","faction":"Hero","name":"THE FLASH","portrait":"p/xzbikbpso5fk93r010qw.jpg","realName":"JAY GARRICK","status":"available","updatedAt":"2026-11-03T17:30:54.524Z","id":"xzbikbpso5fk93r010qw","portraitSrc":"o/xzbikbpso5fk93r010qw.jpg"},{"activity":"","alias":"THE PRINCE OF DARKNESS","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/damien-darhk","dateClaimed":"","faction":"Villain","name":"DAMIEN DARHK","portrait":"p/y49zbt57bu5dradyz0s9.jpg","realName":"KENNETH BENDER","status":"available","updatedAt":"2026-11-03T17:02:27.230Z","id":"y49zbt57bu5dradyz0s9","portraitSrc":"o/y49zbt57bu5dradyz0s9.jpg"},{"activity":"","alias":"KING COLD","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/captain-cold","dateClaimed":"","faction":"Villain","name":"CAPTAIN COLD","portrait":"p/yc12apoqjhc8s13z7qrl.jpg","realName":"LEONARD SNART","status":"available","updatedAt":"2026-11-03T16:41:46.998Z","id":"yc12apoqjhc8s13z7qrl","portraitSrc":"o/yc12apoqjhc8s13z7qrl.jpg"},{"activity":"","alias":"THE BLADE OF JUSTICE","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/katana","dateClaimed":"","faction":"Hero","name":"KATANA","portrait":"p/yq06ypnsyfkfkiezcg4s.jpg","realName":"TATSU YAMASHIRO","status":"available","updatedAt":"2026-11-03T17:32:54.165Z","id":"yq06ypnsyfkfkiezcg4s","portraitSrc":"o/yq06ypnsyfkfkiezcg4s.jpg"},{"activity":"","alias":"KING OMEGA","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/darkseid","dateClaimed":"","faction":"Villain","name":"DARKSEID","portrait":"p/yr1e1xcrvmgvhs5ffil3.jpg","realName":"GOD OF EVIL","status":"available","updatedAt":"2026-11-03T17:08:50.356Z","id":"yr1e1xcrvmgvhs5ffil3","portraitSrc":"o/yr1e1xcrvmgvhs5ffil3.jpg"},{"activity":"","alias":"WAYNE'S SLY FOX","associations":"","bio":"","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/lucius-fox","dateClaimed":"","faction":"Citizen","name":"LUCIUS FOX","portrait":"p/z4ib122mdyd5cyecp7zr.jpg","realName":"CEO","status":"available","updatedAt":"2026-11-03T17:45:53.569Z","id":"z4ib122mdyd5cyecp7zr","portraitSrc":"o/z4ib122mdyd5cyecp7zr.jpg"},{"alias":"Mistress of Magic","credit":"","creditUrl":"https://www.dc.com/characters/zatanna","faction":"Hero","name":"Zatanna","realName":"Zatanna Zatara","status":"available","id":"zatanna","portrait":"p/zatanna.jpg","portraitSrc":"o/zatanna.jpg"},{"activity":"active","alias":"THE ARKHAM KNIGHT","associations":"","bio":"","claimedBy":"MR.LAMBERT1655","credit":"","creditUrl":"https://dc.fandom.com/wiki/Jason_Todd_%28Prime_Earth%29","dateClaimed":"2026-11-01","faction":"Anti-Hero/Vigilante","name":"JASON TODD","portrait":"p/zh7hwh17iola0mvqyxr6.jpg","realName":"RED HOOD","status":"claimed","updatedAt":"2026-11-02T02:43:46.371Z","id":"zh7hwh17iola0mvqyxr6","portraitSrc":""},{"activity":"","alias":"The Dark Speedster","claimedBy":"","credit":"","creditUrl":"https://www.dc.com/characters/zoom","dateClaimed":"","faction":"Villain","name":"Zoom","portrait":"p/zoom.jpg","realName":"Hunter Zolomon","status":"available","updatedAt":"2026-11-03T19:20:00Z","id":"zoom","portraitSrc":"o/zoom.jpg"}],"lore":[{"body":"For years, Arkham Asylum has served as the institution responsible for containing Gotham's most dangerous criminals. Joker, Harley Quinn, Poison Ivy, Scarecrow, Riddler, Two-Face, Penguin, Black Mask, Killer Croc, Mr. Freeze, Electrocutioner, and countless others have passed through its doors.\n\nMany were brought there by Batman himself.\n\nNow, Arkham has fallen into chaos.\n\nA massive riot has overwhelmed the asylum, leaving its security compromised and its inmates free to escape into Gotham. The circumstances surrounding the collapse remain uncertain, but the consequences are undeniable.\n\nGotham's most dangerous criminals are no longer confined behind reinforced walls. They are back on the streets, armed with old grudges, new ambitions, and unfinished business.\n\nFor some, the escape is an opportunity to reclaim lost territory. For others, it is a chance to settle scores with former allies and rivals. Some intend to build empires, while others have no interest in ruling anything at all.\n\nThey simply want revenge.\n\nAnd at the center of that revenge stands Batman.\n\nEvery criminal he arrested, every empire he dismantled, and every plan he brought to an end has become another reason for Gotham's enemies to come after him. But Batman cannot be everywhere at once, and his enemies know it.\n\nArkham's fall has transformed Gotham from a city struggling to contain its criminal population into a battlefield where every faction is fighting for control.\n\nThe asylum was supposed to keep Gotham's monsters contained.\n\nNow, the monsters are loose.","category":"11/01/2026","order":2,"title":"THE FALL OF ARKHAM ASYLUM","id":"u4rsvui00xe2x8bn0ts3","chapter":""},{"id":"ch1-part-i","title":"PART I — THE RISE OF VIGILANTES","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":8,"body":"For years, Bruce Wayne has protected Gotham City as Batman, waging an endless war against corruption, organized crime, and the growing number of supervillains threatening his home. Dick Grayson has become Nightwing, Damien Wayne now serves as Robin, and Jason Todd operates under the identity of the Arkham Knight.\n\nMeanwhile, Oliver Queen's return after years presumed dead marks the beginning of Green Arrow's crusade against corruption in Star City. His actions inspire a new generation of vigilantes, including those who will eventually fight alongside him.\n\nIn Central City, a revolutionary particle accelerator developed by S.T.A.R. Labs explodes, unleashing a wave of dark matter across the city. The disaster creates metahumans and transforms forensic scientist Barry Allen into the Flash.\n\nAcross the world, Superman, Wonder Woman, Aquaman, Martian Manhunter, and Green Lantern Hal Jordan have emerged as powerful protectors.\n\nThe age of ordinary criminals is ending.\n\nThe age of superheroes has begun."},{"id":"ch1-part-ii","title":"PART II — THE JUDAS CONTRACT","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":9,"body":"The Joker has never forgotten the Robin who escaped his grasp. Determined to strike at Batman through those closest to him, Joker hires the world's deadliest mercenary, Slade Wilson, better known as Deathstroke.\n\nHis assignment is simple: eliminate the Teen Titans.\n\nDeathstroke begins systematically targeting the young heroes, studying their weaknesses, exploiting their trust, and turning their own relationships against them.\n\nNightwing, once Batman's original Robin, finds himself at the center of the conflict. As the Titans face betrayal from within, Dick Grayson must confront an enemy capable of matching his intelligence and combat experience.\n\nWhat begins as a contract becomes something far more personal.\n\nA bitter rivalry forms between Nightwing and Deathstroke, one that will haunt both men for years.\n\nAnd behind everything stands the Joker, waiting to see whether Batman's former partner will survive the same darkness that consumed Gotham.\n\nThe Judas Contract has begun."},{"id":"ch1-part-iii","title":"PART III — BATMAN VS. SUPERMAN","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":10,"body":"As superheroes become increasingly influential, the world begins questioning whether individuals with extraordinary powers should operate without accountability.\n\nBatman grows suspicious of Superman's overwhelming abilities, believing that no single individual should possess such power without safeguards.\n\nSuperman, meanwhile, questions Batman's brutal methods and his willingness to operate outside the law.\n\nTheir opposing philosophies eventually bring the two heroes into direct conflict, threatening to divide the emerging superhero community.\n\nBut as their confrontation escalates, evidence of a far greater threat begins emerging.\n\nStrange extraterrestrial technology appears across Earth. Unexplained disappearances and mysterious energy signatures suggest that someone is preparing the planet for invasion.\n\nBatman and Superman soon discover that their conflict has distracted them from the real enemy.\n\nSomething is coming to Earth. And neither hero can stop it alone."},{"id":"ch1-part-iv","title":"PART IV — THE SINESTRO WAR","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":11,"body":"Far beyond Earth, the Green Lantern Corps faces one of its darkest hours.\n\nSinestro, the Corps' greatest traitor, launches a devastating campaign against the Guardians of the Universe. Believing fear is superior to willpower, he murders a Guardian and attempts a hostile takeover of Oa.\n\nHal Jordan and the Green Lantern Corps fight desperately to defend their home, but Sinestro's forces spread terror across multiple sectors.\n\nFollowing his failed conquest, Sinestro turns his attention toward Earth, bringing his campaign of fear directly to humanity.\n\nDuring the invasion, a young William Hand witnesses Sinestro's terrifying power and the destruction left in his wake.\n\nRather than feeling horror, William becomes fascinated by the relationship between death and power.\n\nUnknown to the heroes, this fascination will eventually lead him toward a darkness far greater than Sinestro himself.\n\nHal Jordan manages to defend Earth, but the conflict leaves the Green Lantern Corps weakened.\n\nThe War of Light has only begun. And the Blackest Night is approaching."},{"id":"ch1-part-v","title":"PART V — THE FIRST INVASION","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":12,"body":"The mysterious activity across Earth finally reveals its purpose.\n\nSteppenwolf, a ruthless general from Apokolips, arrives with an army of Parademons to conquer Earth in the name of Darkseid.\n\nCities fall under attack as humanity faces an enemy unlike anything it has encountered before.\n\nRealizing the scale of the invasion, Batman begins assembling Earth's greatest defenders.\n\nSuperman, Wonder Woman, Aquaman, the Flash, Green Lantern Hal Jordan, Martian Manhunter, and Green Arrow answer the call.\n\nFor the first time, these heroes stand together against a common enemy.\n\nDespite their differences, they overcome Steppenwolf's forces through cooperation, sacrifice, and determination.\n\nThe invasion is defeated, and the world celebrates its survival.\n\nBut the heroes understand that Steppenwolf was merely the beginning.\n\nTogether, they establish a permanent alliance dedicated to protecting Earth from threats no individual hero could defeat alone.\n\nTHE JUSTICE LEAGUE IS BORN."},{"id":"ch1-part-vi","title":"PART VI — THE COMING OF DARKSEID","category":"CHAPTER ONE · THE AGE OF HEROES","chapter":"Chapter One","order":13,"body":"Earth's victory against Steppenwolf does not go unnoticed.\n\nOn the distant world of Apokolips, Darkseid learns of his general's defeat and the formation of Earth's new alliance.\n\nFor centuries, Darkseid has conquered worlds in pursuit of absolute control. Now, his attention turns toward a planet whose defenders have accomplished the impossible.\n\nThe Justice League begins preparing for the inevitable return of Apokolips, while the world's governments struggle to understand the existence of such powerful individuals.\n\nMeanwhile, Gotham remains consumed by crime. The Joker continues plotting, Deathstroke's rivalry with Nightwing intensifies, and Arkham Asylum's unstable security threatens to unleash another wave of chaos.\n\nThe Sinestro War has shaken the universe. Central City's metahumans continue emerging. And William Hand's obsession with death grows quietly in the shadows.\n\nThe world has entered a new age.\n\nAn age of heroes, gods, monsters, and impossible choices.\n\nBut on Apokolips, Darkseid rises from his throne.\n\nSteppenwolf has failed.\n\nNow Darkseid will come for Earth himself.\n\nEND OF CHAPTER ONE\nTO BE CONTINUED IN CHAPTER TWO — BLACKEST NIGHT (January 2027)"}],"events":[{"id":"judas-contract","title":"THE JUDAS CONTRACT","date":"","time":"","type":"Mini event","location":"","host":"","description":"Chapter One's first mini event. The Joker hires Deathstroke to eliminate the Teen Titans, and Nightwing is caught at the center of it. Read Chapter One, Part II in Lore."}],"savedAt":"2026-12-01T03:14:59.783Z"}</script>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const DAYS=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const FACTIONS=["Hero","Villain","Anti-Hero/Vigilante","Citizen"];
+const ACTS={active:"Active",loa:"LOA",inactive:"Inactive"};
+
+/* The hub's data is the JSON block in this page (id="hubData"), so it shows for everyone,
+   signed in or not. Staff saves republish the page with new data (see save()). */
+const HUB=(()=>{try{const d=JSON.parse(document.getElementById("hubData").textContent);return d&&typeof d==="object"?d:{};}catch(e){return {};}})();
+const arr=v=>Array.isArray(v)?v:[];
+const S={settings:HUB.settings||null,stats:HUB.stats||null,characters:arr(HUB.characters),lore:arr(HUB.lore),events:arr(HUB.events),art:null,assets:null,canEdit:false,editing:false,
+  filter:{q:"",status:"all",fac:"",act:""},loreOpen:{}};
+
+/* ---------- clock ---------- */
+function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([], {hour12:false});
+  $("#datestr").textContent=d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric",year:"numeric"}).toUpperCase();}
+tick();setInterval(tick,1000);
+
+/* ---------- toast ---------- */
+let tt;function toast(msg,bad){const t=$("#toast");t.textContent=msg;t.classList.toggle("bad",!!bad);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600);}
+
+/* ---------- routing ---------- */
+const VIEWS=["home","characters","lore","events","stats"];
+function route(){let v=(location.hash||"#home").slice(1);if(!VIEWS.includes(v))v="home";
+  VIEWS.forEach(n=>{$("#v-"+n).hidden=n!==v;});
+  $$(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.view===v?"page":"false"));
+  window.scrollTo({top:0});}
+window.addEventListener("hashchange",route);
+$$(".tab").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.view;}));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!e.target.closest(".staff-only")){location.hash=g.dataset.go;}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const g=e.target.closest&&e.target.closest("[data-go][role=button]");if(g)location.hash=g.dataset.go;}if(e.key==="Escape")closeModal();});
+route();
+
+/* ---------- helpers ---------- */
+/* portraits: a file published beside the page (p/<id>.jpg) or an image saved by staff */
+const okImg=p=>/^(p\/|o\/)[a-z0-9-]+\.jpg$/.test(p)||p.startsWith("data:image/")||/^\/_blob\/[A-Za-z0-9_-]+$/.test(p);
+function portraitSrc(c){if(!c)return "";const p=String(c.portrait||"");return okImg(p)?p:"";}
+function sourceOf(c){const p=String(c&&c.portraitSrc||"");return okImg(p)?p:"";}
+const hasPortrait=c=>!!portraitSrc(c);
+function creditHTML(c){const t=String(c.credit||"").trim(),u=String(c.creditUrl||"").trim();const ok=/^https?:\/\//i.test(u);
+  if(!t&&!ok)return "";const label=esc(t||u.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0]);
+  return `<div class="credit">Credit: ${ok?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`:label}</div>`;}
+function portraitHTML(c,big,override){
+  const src=override!==undefined?override:portraitSrc(c);
+  if(src) return `<img src="${esc(src)}" alt="Portrait of ${esc(c&&c.name||"")}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',innerHTML:'<span class=tx>IMAGE UNAVAILABLE</span>'}))">`;
+  return `<div class="noimg"><svg viewBox="0 0 100 120" aria-hidden="true">
+    <defs><pattern id="pg${big?'b':'s'}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#1d4f73" stroke-width=".5"/></pattern></defs>
+    <rect width="100" height="120" fill="url(#pg${big?'b':'s'})"/>
+    <path d="M50 22c11 0 19 9 19 21s-8 23-19 23-19-11-19-23 8-21 19-21zM14 120c2-24 16-36 36-36s34 12 36 36z" fill="rgba(73,211,255,.14)" stroke="#2f86b8" stroke-width="1"/>
+    <path d="M32 44h36M50 26v36" stroke="#49d3ff" stroke-width=".5" stroke-dasharray="2 2"/>
+  </svg><span class="tx">NO PORTRAIT ON FILE</span></div>`;
+}
+/* long names on cards: pause, scroll to the end, pause, scroll back */
+const REDUCE=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitMarquees(root){if(REDUCE)return;requestAnimationFrame(()=>{root.querySelectorAll(".card .body>div").forEach(line=>{const m=line.querySelector(".mq");if(!m)return;
+  line.classList.remove("scroll");const over=m.getBoundingClientRect().width-line.clientWidth;
+  if(over>2){line.style.setProperty("--d",(-over-2)+"px");line.style.setProperty("--t",Math.max(5,3.5+over/22).toFixed(1)+"s");line.classList.add("scroll");}});});}
+let mqT;addEventListener("resize",()=>{clearTimeout(mqT);mqT=setTimeout(()=>fitMarquees(document),200);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitMarquees(document));
+const isClaimed=c=>c.status==="claimed";
+const isReserved=c=>c.status==="reserved";
+function chip(st){const s=st==="claimed"?"claimed":st==="reserved"?"reserved":"available";return `<span class="chip ${s}">${s}</span>`;}
+/* player status: active / loa / inactive (older rows used a true/false "active" field) */
+function actOf(c){if(!isClaimed(c))return "";const a=String(c.activity||"").toLowerCase();if(ACTS[a])return a;return c.active?"active":"inactive";}
+function actHTML(c){const a=actOf(c);if(!a&&isReserved(c))return `<span class="act" style="color:var(--amber)"><span class="dot warn"></span>Soon</span>`;if(!a)return `<span class="act"><span class="dot"></span>Open</span>`;
+  return `<span class="act ${a}"><span class="dot ${a==="active"?"on":a==="loa"?"loa":"off"}"></span>${ACTS[a]}</span>`;}
+function facClass(f){return f==="Hero"?"f-hero":f==="Villain"?"f-villain":f==="Citizen"?"f-citizen":f?"f-anti":"";}
+/* alphabetical key ignores a leading "The" so The Joker files under J */
+const alphaKey=c=>(String(c.name||"").replace(/^the\s+/i,"")+" "+String(c.realName||"")).toLowerCase();
+const rankOf=c=>{const a=actOf(c);return a==="active"?0:a==="loa"?1:a==="inactive"?2:isReserved(c)?4:3;};
+const byRoster=(a,b)=>rankOf(a)-rankOf(b)||alphaKey(a).localeCompare(alphaKey(b));
+let fileIndex={};
+function rebuildFileIndex(){fileIndex={};[...S.characters].sort((a,b)=>alphaKey(a).localeCompare(alphaKey(b))).forEach((c,i)=>fileIndex[c.id]=i);}
+function fileNo(c){return "F-"+String((fileIndex[c.id]??0)+1).padStart(3,"0");}
+function fmtDate(iso){if(!iso)return "—";const d=new Date(iso+"T12:00:00");if(isNaN(d))return iso;return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;}
+function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const byOrder=(a,b)=>(a.order??999)-(b.order??999)||String(a.name||a.title||"").localeCompare(String(b.name||b.title||""));
+
+/* ---------- render: home ---------- */
+function renderHome(){
+  const st=S.settings||{};
+  const name=st.serverName||"Arkham Roleplay";
+  const parts=name.trim().split(/\s+/);
+  $("#heroTitle").innerHTML=parts.length>1?`<span>${esc(parts[0])}</span>${esc(parts.slice(1).join(" "))}`:esc(name);
+  $("#brandName").textContent=name;$("#footName").textContent=name.toUpperCase();
+  $("#heroEyebrow").textContent=st.eyebrow||"Gotham City · Persistent Roleplay";
+  $("#heroTag").textContent=st.tagline||(S.settings?"":"Waiting for the archive to answer…");
+  $("#heroAbout").textContent=st.about||"";
+  $("#motd").textContent=st.motd||"No bulletins posted.";
+  const n=$("#siteNotice");n.hidden=!st.notice;n.textContent=st.notice?("⚠ "+st.notice):"";
+  const ow=String(st.owners||"").trim();const ho=$("#heroOwners");ho.hidden=!ow;ho.innerHTML=ow?`Server owners · <b>${esc(ow)}</b>`:"";
+  $("#footOwners").textContent=ow?"SERVER OWNERS: "+ow.toUpperCase():"";
+  renderChapter(st);
+  const dc=String(st.discord||"").trim(),okDc=/^https:\/\/(www\.)?(discord\.gg|discord\.com)\//i.test(dc);
+  ["#discordTop","#discordHero"].forEach(s=>{const a=$(s);a.hidden=!okDc;if(okDc)a.href=dc;});
+  // stats readout
+  const sx=S.stats||{};const on=+sx.playersOnline||0,mx=+sx.maxPlayers||0;
+  const C=276.46;$("#gPlayers").style.strokeDashoffset=C*(1-(mx?Math.min(on/mx,1):0));
+  const known=v=>v!==null&&v!==undefined&&v!=="";$("#gPlayersTxt").textContent=known(sx.playersOnline)?on:"—";$("#gPlayersMax").textContent="/ "+mx;
+  $("#kvOnline").textContent=S.stats?`${known(sx.playersOnline)?on:"—"} / ${mx||"—"}`:"—";$("#kvPeak").textContent=known(sx.peak24h)?sx.peak24h:"—";$("#kvUptime").textContent=sx.uptime||"—";
+  const sv=(sx.serverStatus||"online");$("#srvStatusTxt").textContent=S.stats?(sv==="prelaunch"?"PRE-LAUNCH":sv.toUpperCase()):"—";
+  const cr=$("#connectRow");cr.hidden=!sx.connect;$("#connectCode").textContent=sx.connect||"";
+  // roster
+  const r=rosterCounts();const pct=r.total?Math.round(r.claimed/r.total*100):0;
+  $("#gRoster").style.strokeDashoffset=C*(1-pct/100);$("#gRosterTxt").textContent=pct+"%";$("#rosterPct").textContent=r.total+" FILES";
+  $("#kvClaimed").textContent=r.claimed;$("#kvAvail").textContent=r.available;$("#kvActive").textContent=r.active;
+  $("#qAvail").textContent=r.available;
+  const up=upcoming()[0];
+  if(up){const d=new Date(up.date+"T12:00:00");$("#qEvDate").textContent=up.date&&!isNaN(d)?`${MONTHS[d.getMonth()]} ${d.getDate()}`:"TBD";$("#qEvTitle").textContent=up.title;$("#qEvMeta").textContent=[up.time&&up.time+" CT",up.location].filter(Boolean).join(" · ");}
+  else{$("#qEvDate").textContent="—";$("#qEvTitle").textContent="No events scheduled";$("#qEvMeta").textContent="";}
+  const lore=[...S.lore].sort(byOrder);const last=lore[lore.length-1];
+  if(last){$("#qLoreNo").textContent="CASE "+String(lore.length).padStart(3,"0");$("#qLoreTitle").textContent=last.title;$("#qLoreCat").textContent=last.category||"";}
+  else{$("#qLoreNo").textContent="—";$("#qLoreTitle").textContent="No files yet";$("#qLoreCat").textContent="";}
+}
+/* the storyline now playing: lore entries whose "chapter" matches the home page's chapter label */
+function renderChapter(st){const lbl=String(st.chapterLabel||"").trim(),ttl=String(st.chapterTitle||"").trim();const box=$("#chapterPanel");
+  box.hidden=!ttl;if(!ttl)return;
+  $("#chLabel").textContent=lbl;$("#chTitle").textContent=ttl;$("#chNote").textContent=st.chapterNote||"";
+  const mini=String(st.chapterEvent||"").trim();$("#chMiniRow").hidden=!mini;$("#chMini").textContent=mini;
+  const nx=String(st.chapterNext||"").trim();$("#chNextRow").hidden=!nx;$("#chNext").textContent=nx;
+  const parts=S.lore.filter(l=>lbl&&String(l.chapter||"").toLowerCase()===lbl.toLowerCase()).sort(byOrder);
+  $("#chParts").innerHTML=parts.map(l=>{const m=String(l.title||"").match(/^part\s+([ivxlc]+)\s*[—–-]\s*(.*)$/i);
+    const now=mini&&String(l.title||"").toLowerCase().includes(mini.toLowerCase());
+    return `<li class="${now?"now":""}"><span>${esc(m?m[1].toUpperCase():"·")}</span>${esc(m?m[2]:l.title||"")}</li>`;}).join("");}
+function rosterCounts(){const c=S.characters;const n=a=>c.filter(x=>actOf(x)===a).length;const claimed=c.filter(isClaimed).length,reserved=c.filter(isReserved).length;
+  return {total:c.length,claimed,reserved,available:c.length-claimed-reserved,active:n("active"),loa:n("loa"),inactive:n("inactive")};}
+
+/* ---------- render: characters ---------- */
+function renderChars(){
+  rebuildFileIndex();
+  const sel=$("#facSel");const cur=sel.value;
+  sel.innerHTML=`<option value="">All affiliations</option>`+FACTIONS.map(f=>`<option ${f===cur?"selected":""}>${esc(f)}</option>`).join("");
+  const f=S.filter;const q=f.q.trim().toLowerCase();
+  const list=[...S.characters].sort(byRoster).filter(c=>{
+    if(f.status==="claimed"&&!isClaimed(c))return false;
+    if(f.status==="available"&&(isClaimed(c)||isReserved(c)))return false;
+    if(f.status==="reserved"&&!isReserved(c))return false;
+    if(f.fac&&c.faction!==f.fac)return false;
+    if(f.act&&actOf(c)!==f.act)return false;
+    if(q&&![c.name,c.realName,c.alias,c.claimedBy].some(v=>String(v||"").toLowerCase().includes(q)))return false;
+    return true;});
+  $("#rosterCount").textContent=`${list.length} OF ${S.characters.length} FILES`;
+  const box=$("#roster");
+  const GROUPS=["Claimed · Active","Claimed · LOA","Claimed · Inactive","Available","Reserved · Coming soon"];
+  let lastRank=-1;
+  let html=list.map(c=>{const r=rankOf(c);let head="";
+    if(r!==lastRank){lastRank=r;const n=list.filter(x=>rankOf(x)===r).length;head=`<div class="roster-group">${GROUPS[r]} <b>${n}</b></div>`;}
+    return head+`<button class="card" data-id="${esc(c.id)}">
+    <div class="shot">${portraitHTML(c)}<div class="dropzone"><span>DROP TO SET<br>PORTRAIT</span></div><span class="stamp">${chip(c.status)}</span><span class="fid">${fileNo(c)}</span></div>
+    <div class="body"><div class="nm"><span class="mq">${esc(c.name)}</span></div><div class="rn${c.realName?"":" blank"}"><span class="mq">${esc(c.realName||"—")}</span></div><div class="al${c.alias?"":" blank"}"><span class="mq">${esc(c.alias||"—")}</span></div><div class="fac ${facClass(c.faction)}">${esc(c.faction||"Unaffiliated")}</div>
+    <div class="who"><span>${isClaimed(c)?"▸ "+esc(c.claimedBy||"Unassigned"):isReserved(c)?"Coming soon":"Unclaimed"}</span>${actHTML(c)}</div></div></button>`;}).join("");
+  if(S.editing)html=`<button class="card addcard" id="addCardTile" style="grid-column:1/-1;min-height:64px">+ Add character</button>`+html;
+  if(!S.characters.length&&!S.editing)html=`<div class="empty" style="grid-column:1/-1"><b>No characters on file</b>${S.canEdit?"Add the first character with Staff Edit.":"The roster is being prepared. Check back soon."}</div>`;
+  else if(!list.length&&S.characters.length)html+=`<div class="empty" style="grid-column:1/-1"><b>No matches</b>Try a different search or clear the filters.</div>`;
+  box.innerHTML=html;
+  fitMarquees(box);
+}
+$("#roster").addEventListener("click",e=>{const b=e.target.closest(".card");if(!b)return;if(b.id==="addCardTile")return openCharEditor(null);const c=S.characters.find(x=>x.id===b.dataset.id);if(c)openDossier(c);});
+/* staff: drag an image file onto a card to set its portrait */
+const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
+document.addEventListener("dragover",e=>{if(S.editing&&hasFiles(e))e.preventDefault();});
+document.addEventListener("drop",e=>{if(S.editing&&hasFiles(e))e.preventDefault();});
+const roster=$("#roster");
+roster.addEventListener("dragover",e=>{if(!S.editing||!hasFiles(e))return;const card=e.target.closest(".card[data-id]");if(!card)return;
+  e.preventDefault();e.dataTransfer.dropEffect="copy";$$(".card.dropping",roster).forEach(c=>c!==card&&c.classList.remove("dropping"));card.classList.add("dropping");});
+roster.addEventListener("dragleave",e=>{const card=e.target.closest(".card");if(card&&!card.contains(e.relatedTarget))card.classList.remove("dropping");});
+roster.addEventListener("drop",async e=>{if(!S.editing||!hasFiles(e))return;const card=e.target.closest(".card[data-id]");if(!card)return;
+  e.preventDefault();card.classList.remove("dropping");
+  const f=[...e.dataTransfer.files].find(x=>/^image\//.test(x.type)||/\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(x.name));
+  const c=S.characters.find(x=>x.id===card.dataset.id);if(!c)return;
+  if(!f){toast("That isn't an image file. Drop a JPG, PNG or WebP.",true);return;}
+  card.classList.add("uploading");card.querySelector(".dropzone span").innerHTML="UPLOADING…";
+  try{need();const data=await shrinkImage(f);const srcRef=await keepOriginal(await makeSource(f).catch(()=>""));
+    await save(st=>{const x=st.characters.find(y=>y.id===c.id);if(!x)return;x.portrait=data;if(srcRef)x.portraitSrc=srcRef;x.updatedAt=new Date().toISOString();},"Portrait set for "+c.name);}
+  catch(err){console.error(err);toast(err&&err.code==='too_large'?"That image couldn't be shrunk enough. Try another.":errMsg(err),true);}
+  finally{card.classList.remove("uploading");const s=card.querySelector(".dropzone span");if(s)s.innerHTML="DROP TO SET<br>PORTRAIT";}});
+$("#q").addEventListener("input",e=>{S.filter.q=e.target.value;renderChars();});
+$("#facSel").addEventListener("change",e=>{S.filter.fac=e.target.value;renderChars();});
+$("#actSel").addEventListener("change",e=>{S.filter.act=e.target.value;renderChars();});
+$("#statusSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.filter.status=b.dataset.s;$$("#statusSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderChars();});
+
+/* ---------- dossier ---------- */
+function openDossier(c){
+  const st=isClaimed(c)?"claimed":isReserved(c)?"reserved":"available";
+  const m=$("#modal");
+  m.innerHTML=`<div class="ph"><span>B/HOST_OPEN · ${fileNo(c)} · IDENTITY RECORD</span><button class="x" data-close>CLOSE ✕</button></div>
+  <div class="dossier">
+    <div class="framewrap"><div class="frame">${portraitHTML(c,true)}<span class="match ${hasPortrait(c)?"":"nomatch"}">${hasPortrait(c)?"MATCH FOUND":"NO MATCH"}</span></div></div>
+    <div>
+      <div class="nameplate ${st}"><h3>${esc(c.name)}</h3></div>
+      <dl class="dfields">
+        <dt>Name:</dt><dd class="red">${esc(c.name)}</dd>
+        <dt>Alter ego:</dt><dd>${esc(c.realName||"Unknown")}</dd>
+        <dt>Alias:</dt><dd>${esc(c.alias||"—")}</dd>
+        <dt>Affiliation:</dt><dd class="fx ${facClass(c.faction)}">${esc(c.faction||"Unaffiliated")}</dd>
+        <dt>Status:</dt><dd>${chip(st)}</dd>
+        <dt>Claimed by:</dt><dd>${st!=="claimed"?(st==="reserved"?"— Reserved · coming soon —":"— Open for claim —"):esc(c.claimedBy||"Unassigned")}</dd>
+        <dt>Player status:</dt><dd>${actHTML(c)}</dd>
+        <dt>Date claimed:</dt><dd>${st!=="claimed"?"—":esc(fmtDate(c.dateClaimed))}</dd>
+      </dl>
+      ${c.bio?`<div class="dsub c">/ Case summary:</div><p class="dtext">${esc(c.bio)}</p>`:""}
+      ${c.associations?`<div class="dsub">/ Known associations:</div><p class="dtext">${esc(c.associations)}</p>`:""}
+      ${st==="reserved"?`<div class="dsub c">/ Status:</div><p class="dtext">Reserved. This character is being prepared and will open for claims soon.</p>`:""}
+      ${st==="available"?`<div class="dsub c">/ How to claim:</div><p class="dtext">${esc((S.settings&&S.settings.claimHow)||"Open a ticket in our Discord with the character name to apply.")}</p>`:""}
+      <div class="modal-actions">${hasPortrait(c)?`<button class="btn warn staff-only" data-crop>Crop portrait</button>`:""}<button class="btn warn staff-only" data-edit>Edit this file</button><button class="btn ghost" data-close>Close</button></div>
+      ${creditHTML(c)}
+    </div>
+  </div>`;
+  m.querySelector("[data-edit]").addEventListener("click",()=>openCharEditor(c));
+  const cbtn=m.querySelector("[data-crop]");if(cbtn)cbtn.addEventListener("click",async()=>{cbtn.disabled=true;cbtn.textContent="Loading…";
+    const source=sourceOf(c)||portraitSrc(c);cbtn.disabled=false;cbtn.textContent="Crop portrait";
+    const out=await openCropper(source,c.name);if(!out)return;
+    try{await save(st=>{const x=st.characters.find(y=>y.id===c.id);if(x){x.portrait=out;x.updatedAt=new Date().toISOString();}},"Portrait cropped for "+c.name);const fi=m.querySelector(".frame img");if(fi)fi.src=out;}
+    catch(err){toast(errMsg(err),true);}});
+  showModal();
+}
+
+/* ---------- modal plumbing ---------- */
+let lastFocus=null;
+function showModal(){lastFocus=document.activeElement;$("#scrim").hidden=false;document.body.style.overflow="hidden";
+  $$("[data-close]",$("#modal")).forEach(b=>b.addEventListener("click",closeModal));
+  const f=$("#modal").querySelector("input,textarea,select,button");f&&f.focus();}
+function closeModal(){if($("#scrim").hidden)return;$("#scrim").hidden=true;document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus();}
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeModal();});
+
+/* ---------- generic editor ---------- */
+function fieldHTML(f,v){
+  const id="f_"+f.k;const full=f.full?" full":"";
+  if(f.t==="textarea")return `<div class="field${full}"><label for="${id}">${f.l}</label><textarea class="inp" id="${id}" data-k="${f.k}">${esc(v??"")}</textarea>${f.h?`<span class="hint">${f.h}</span>`:""}</div>`;
+  if(f.t==="select")return `<div class="field${full}"><label for="${id}">${f.l}</label><select class="inp" id="${id}" data-k="${f.k}">${f.o.map(o=>{const ov=typeof o==="object"?o.v:o,ol=typeof o==="object"?o.l:o;return `<option value="${esc(ov)}" ${String(v)===ov?"selected":""}>${esc(ol)}</option>`;}).join("")}</select>${f.h?`<span class="hint">${f.h}</span>`:""}</div>`;
+  if(f.t==="check")return `<div class="field${full}"><span class="flabel">${f.l}</span><label class="chk"><input type="checkbox" id="${id}" data-k="${f.k}" ${v?"checked":""}> ${f.c||"Yes"}</label></div>`;
+  return `<div class="field${full}"><label for="${id}">${f.l}</label><input class="inp" id="${id}" data-k="${f.k}" type="${f.t||"text"}" value="${esc(v??"")}" ${f.req?"required":""}>${f.h?`<span class="hint">${f.h}</span>`:""}</div>`;
+}
+function readForm(root,fields){const o={};fields.forEach(f=>{const el=root.querySelector(`[data-k="${f.k}"]`);if(!el)return;
+  if(f.t==="check")o[f.k]=el.checked;else if(f.t==="number")o[f.k]=el.value===""?null:Number(el.value);else o[f.k]=el.value.trim();});return o;}
+
+function openEditor({title,fields,data,onSave,onDelete,extraTop}){
+  const m=$("#modal");
+  m.innerHTML=`<div class="ph"><span>STAFF CONSOLE · ${esc(title)}</span><button class="x" data-close>CLOSE ✕</button></div>
+  <form class="form" id="edForm" novalidate>${extraTop||""}${fields.map(f=>fieldHTML(f,data?data[f.k]:f.d)).join("")}
+  <div class="full err" id="edErr"></div>
+  <div class="full modal-actions">${onDelete?`<button type="button" class="btn warn" id="edDel" style="margin-right:auto">Delete</button>`:""}<button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn solid" id="edSave">Save</button></div></form>`;
+  const form=$("#edForm");
+  form.addEventListener("submit",async e=>{e.preventDefault();const vals=readForm(form,fields);
+    const miss=fields.find(f=>f.req&&!vals[f.k]);if(miss){$("#edErr").textContent=`${miss.l} is required.`;return;}
+    const b=$("#edSave");b.disabled=true;b.textContent="Saving…";
+    try{await onSave(vals,form);closeModal();toast("Saved");}
+    catch(err){console.error(err);$("#edErr").textContent=errMsg(err);b.disabled=false;b.textContent="Save";}});
+  if(onDelete){const d=$("#edDel");d.addEventListener("click",async()=>{
+    if(!d.classList.contains("armed")){d.classList.add("armed");d.textContent="Click again to delete";setTimeout(()=>{d.classList.remove("armed");d.textContent="Delete";},4000);return;}
+    d.disabled=true;try{await onDelete();closeModal();toast("Deleted");}catch(err){$("#edErr").textContent=errMsg(err);d.disabled=false;}});}
+  showModal();
+  return form;
+}
+function errMsg(err){const c=err&&err.code;
+  if(c==="not_writer"||c==="invalid_argument")return "You don't have permission to change this. Ask the site owner to make you an Editor.";
+  if(c==="conflict")return "Someone else saved first. The page is reloading with their changes; make your edit again.";
+  if(c==="rate_limited")return "Saving too often. Wait a minute, then save again.";
+  if(c==="busy")return "Still saving the last change. Try again in a moment.";
+  if(c==="tpl")return "The page template couldn't be loaded. Check your connection and try again.";
+  if(c==="not_granted"||c==="revoked"||c==="capability_disabled"||c==="not_declared")return "Editing isn't available in this view. Open the hub signed in as an Editor.";
+  if(c==="too_large")return "The hub is too large to save. Remove a few portraits added in Staff Edit, then try again.";
+  if(c==="unsupported_type")return "Use a PNG, JPG, WEBP or GIF image.";
+  return "Couldn't save just now. Check your connection and try again.";}
+
+function need(){if(!S.art||!S.canEdit)throw {code:"not_granted"};return S.art;}
+/* Staff saves: rebuild the whole page from page.tpl.txt with the new data and publish it as
+   the next version. Every open view reloads to it, this one included. */
+const MARK="__ARP_HUB"+"_DATA__";
+const SKEL_HEAD="<!doctype html><html><head><meta charset=utf8><meta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}<\/style><\/head><body>";
+const SKEL_TAIL="</bo"+"dy></ht"+"ml>";
+let saving=false;
+function newId(){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";const r=crypto.getRandomValues(new Uint8Array(20));for(const b of r)s+=a[b%36];return s;}
+async function save(mut,msg){const art=need();if(saving)throw {code:"busy"};saving=true;
+  try{const st=JSON.parse(JSON.stringify({settings:S.settings,stats:S.stats,characters:S.characters,lore:S.lore,events:S.events}));
+    mut(st);st.savedAt=new Date().toISOString();
+    const tpl=await fetch("page.tpl.txt",{cache:"no-store"}).then(r=>{if(!r.ok)throw {code:"tpl"};return r.text();},()=>{throw {code:"tpl"};});
+    if(!tpl.includes(MARK))throw {code:"tpl"};
+    const json=JSON.stringify(st).replace(/</g,"\\u003c");
+    try{sessionStorage.setItem("arp_toast",msg||"Saved");if(S.editing)sessionStorage.setItem("arp_staff","1");}catch(e){}
+    await art.publish(SKEL_HEAD+tpl.replace(MARK,()=>json)+SKEL_TAIL);
+  }catch(err){try{sessionStorage.removeItem("arp_toast");}catch(e){}throw err;}
+  finally{saving=false;}}
+/* keeps the uncropped upload (staff only) so it can be re-cropped later */
+async function keepOriginal(dataUrl){if(!dataUrl||!S.assets)return "";
+  try{const blob=await (await fetch(dataUrl)).blob();const a=await S.assets.upload(blob);return a&&a.id?"/_blob/"+a.id:"";}catch(e){return "";}}
+
+/* ---------- character editor ---------- */
+const CHAR_FIELDS=[
+  {k:"name",l:"Character / alias",req:true},
+  {k:"realName",l:"Alter ego",h:"e.g. Oliver Queen"},
+  {k:"alias",l:"Alias",h:"e.g. The Emerald Archer"},
+  {k:"faction",l:"Affiliation",t:"select",o:FACTIONS},
+  {k:"status",l:"Claim status",t:"select",o:[{v:"available",l:"Available"},{v:"claimed",l:"Claimed"},{v:"reserved",l:"Reserved (coming soon)"}]},
+  {k:"claimedBy",l:"Claimed by (player)",h:"Discord name or in-game handle"},
+  {k:"activity",l:"Player status",t:"select",o:[{v:"active",l:"Active"},{v:"loa",l:"LOA (leave of absence)"},{v:"inactive",l:"Inactive"}],h:"Only shown when the character is claimed"},
+  {k:"dateClaimed",l:"Date claimed",t:"date",h:"Filled with today's date if left empty when claimed"},
+  {k:"credit",l:"Image credit",h:"Artist or source name, e.g. Dan Mora"},
+  {k:"creditUrl",l:"Image source link",t:"url",h:"Where the image came from. Starts with https://"},
+  {k:"bio",l:"Case summary",t:"textarea",full:true},
+  {k:"associations",l:"Known associations",t:"textarea",full:true}
+];
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+    const W=480,H=600,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+    const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight),dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    g.fillStyle="#020910";g.fillRect(0,0,W,H);g.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+    for(const q of [.82,.72,.62,.52,.42]){const d=cv.toDataURL("image/jpeg",q);if(d.length<170000)return d;}
+    throw {code:"too_large"};}
+  finally{URL.revokeObjectURL(url);}
+}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+/* keeps a larger copy of each upload so staff can re-crop later without losing the edges */
+async function makeSource(file){const url=URL.createObjectURL(file);
+  try{const img=await loadImg(url);let L=1200;
+    for(let k=0;k<5;k++){const f=Math.min(1,L/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement("canvas");
+      cv.width=Math.round(img.naturalWidth*f);cv.height=Math.round(img.naturalHeight*f);const g=cv.getContext("2d");g.fillStyle="#020910";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+      for(const q of [.85,.75,.65]){const d=cv.toDataURL("image/jpeg",q);if(d.length<240000)return d;}L*=.8;}
+    return "";}
+  finally{URL.revokeObjectURL(url);}}
+/* in-site cropper: drag to pan, wheel/pinch/slider to zoom; resolves a 480x600 JPEG data URL, or null if cancelled */
+function openCropper(src,title){return new Promise(resolve=>{
+  const sc=$("#cropScrim"),m=$("#cropModal");
+  m.innerHTML=`<div class="ph"><span>STAFF CONSOLE · CROP PORTRAIT${title?" · "+esc(String(title).toUpperCase()):""}</span><button class="x" data-cx>CLOSE ✕</button></div>
+  <div class="crop-wrap"><div class="crop-frame" id="cropFrame"><img id="cropImg" alt="" draggable="false"><div class="crop-grid"></div><span class="crop-tag">4:5 · CARD FRAME</span></div>
+  <div class="crop-side"><label class="flabel" for="cropZoom">Zoom</label><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1">
+  <span class="hint">Drag the image to reposition it. Scroll, pinch or use the slider to zoom. Everything inside the frame is what shows on the card.</span>
+  <div class="modal-actions"><button type="button" class="btn ghost" id="cropReset">Reset</button><button type="button" class="btn ghost" data-cx>Cancel</button><button type="button" class="btn solid" id="cropSave" disabled>Save crop</button></div></div></div>`;
+  sc.hidden=false;
+  const img=$("#cropImg"),fr=$("#cropFrame"),zr=$("#cropZoom");let w=1,h=1,Fw=1,Fh=1,base=1,z=1,tx=0,ty=0;
+  const apply=()=>{const s=base*z;tx=Math.min(0,Math.max(Fw-w*s,tx));ty=Math.min(0,Math.max(Fh-h*s,ty));
+    img.style.width=w*s+"px";img.style.height=h*s+"px";img.style.transform=`translate(${tx}px,${ty}px)`;};
+  const zoomTo=(nz,px=Fw/2,py=Fh/2)=>{nz=Math.min(4,Math.max(1,nz));const s=base*z,ns=base*nz,ix=(px-tx)/s,iy=(py-ty)/s;z=nz;tx=px-ix*ns;ty=py-iy*ns;zr.value=z;apply();};
+  const reset=()=>{z=1;tx=(Fw-w*base)/2;ty=(Fh-h*base)*.3;zr.value=1;apply();};
+  img.onload=()=>{w=img.naturalWidth;h=img.naturalHeight;const r=fr.getBoundingClientRect();Fw=r.width;Fh=r.height;base=Math.max(Fw/w,Fh/h);reset();$("#cropSave").disabled=false;};
+  img.onerror=()=>{$(".hint",m).textContent="That image couldn't be loaded for cropping.";};
+  img.src=src;
+  zr.addEventListener("input",()=>zoomTo(+zr.value));
+  fr.addEventListener("wheel",e=>{e.preventDefault();const r=fr.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.08:1/1.08),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  const pts=new Map();let pinch=null;
+  fr.addEventListener("pointerdown",e=>{fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);fr.classList.add("grab");});
+  fr.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];apply();}
+    else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=fr.getBoundingClientRect();
+      if(pinch)zoomTo(z*d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pinch=d;}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)fr.classList.remove("grab");};
+  fr.addEventListener("pointerup",up);fr.addEventListener("pointercancel",up);
+  const key=e=>{if(e.key==="Escape"){e.stopPropagation();done(null);}};document.addEventListener("keydown",key,true);
+  function done(v){sc.hidden=true;m.innerHTML="";document.removeEventListener("keydown",key,true);resolve(v);}
+  $$("[data-cx]",m).forEach(b=>b.addEventListener("click",()=>done(null)));
+  $("#cropReset").addEventListener("click",reset);
+  $("#cropSave").addEventListener("click",()=>{const R=480/Fw,cv=document.createElement("canvas");cv.width=480;cv.height=600;const g=cv.getContext("2d");
+    g.fillStyle="#020910";g.fillRect(0,0,480,600);const s=base*z;g.drawImage(img,tx*R,ty*R,w*s*R,h*s*R);
+    for(const q of [.82,.72,.62,.52]){const d=cv.toDataURL("image/jpeg",q);if(d.length<170000)return done(d);}done(cv.toDataURL("image/jpeg",.42));});
+});}
+function openCharEditor(c){
+  let pending,pendingSrc; /* pending: undefined = unchanged, "" = removed, data URL = new image */
+  const cur=c?portraitSrc(c):"";
+  const up=`<div class="field full"><span class="flabel">Portrait</span><div class="uploader"><div class="thumb" id="thumb">${portraitHTML(c||{},false)}</div>
+    <div style="display:grid;gap:6px"><input type="file" id="portraitIn" accept="image/*" class="inp">
+    <span class="hint">Any photo or screenshot works. You'll crop it to the 4:5 card frame next.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="cropPortrait" ${cur?"":"hidden"}>Crop / reposition</button>
+    ${cur?`<button type="button" class="btn ghost" id="rmPortrait">Remove portrait</button>`:""}</div><span class="hint" id="upState"></span></div></div></div>`;
+  const form=openEditor({title:c?"EDIT "+c.name.toUpperCase():"NEW CHARACTER",fields:CHAR_FIELDS,data:c?{...c,activity:actOf(c)||"active"}:{status:"available",faction:FACTIONS[0],activity:"active"},extraTop:up,
+    onSave:async(v)=>{need();const id=c?c.id:newId();
+      const body={...v,updatedAt:new Date().toISOString()};
+      if(body.status!=="claimed"){if(body.status!=="reserved")body.status="available";body.claimedBy="";body.activity="";body.dateClaimed="";}
+      else if(!body.dateClaimed)body.dateClaimed=todayISO();
+      const srcRef=pending&&pendingSrc?await keepOriginal(pendingSrc):"";
+      await save(st=>{const x=st.characters.find(y=>y.id===id);
+        const rec={portrait:x?x.portrait||"":"",portraitSrc:x?x.portraitSrc||"":"",...body,id};
+        if(pending){rec.portrait=pending;if(srcRef)rec.portraitSrc=srcRef;}
+        if(pending===""){rec.portrait="";rec.portraitSrc="";}
+        if(x)Object.assign(x,rec);else st.characters.push(rec);},"Saved "+(body.name||"character"));},
+    onDelete:c?async()=>{await save(st=>{st.characters=st.characters.filter(y=>y.id!==c.id);},"Deleted "+c.name);}:null});
+  const pin=$("#portraitIn",form),cb=$("#cropPortrait",form);
+  pin.addEventListener("change",async()=>{const f=pin.files[0];if(!f)return;$("#upState").textContent="Preparing image…";$("#edSave").disabled=true;
+    try{const srcData=await makeSource(f);if(!srcData)throw {code:"too_large"};
+      const out=await openCropper(srcData,c?c.name:"New character");
+      if(!out){$("#upState").textContent="Crop cancelled. The portrait wasn't changed.";pin.value="";return;}
+      pending=out;pendingSrc=srcData;$("#thumb").innerHTML=portraitHTML({},false,pending);cb.hidden=false;$("#upState").textContent="Ready. Save to keep it.";}
+    catch(err){$("#upState").textContent=err&&err.code==="too_large"?"That image couldn't be shrunk enough. Try a different one.":"That file couldn't be read as an image. Use a JPG or PNG.";}
+    finally{$("#edSave").disabled=false;}});
+  cb.addEventListener("click",async()=>{$("#upState").textContent="Loading image…";
+    const source=pendingSrc||(c&&sourceOf(c))||pending||cur;if(!source){$("#upState").textContent="";return;}
+    const out=await openCropper(source,c?c.name:"New character");$("#upState").textContent="";
+    if(out){pending=out;$("#thumb").innerHTML=portraitHTML({},false,pending);$("#upState").textContent="Crop ready. Save to keep it.";}});
+  const rm=$("#rmPortrait",form);if(rm)rm.addEventListener("click",()=>{pending="";pendingSrc="";$("#thumb").innerHTML=portraitHTML({},false,"");rm.remove();cb.hidden=true;});
+}
+$("#addCharBtn").addEventListener("click",()=>openCharEditor(null));
+
+/* ---------- lore ---------- */
+const LORE_FIELDS=[{k:"title",l:"Title",req:true,full:true},{k:"category",l:"Category",h:"e.g. Origins, Gang War, Arkham Asylum"},{k:"chapter",l:"Chapter",h:"e.g. Chapter One. Lists this entry in the home page's storyline panel."},{k:"order",l:"Order in timeline",t:"number"},{k:"body",l:"Entry",t:"textarea",full:true,h:"Leave a blank line between paragraphs."}];
+function renderLore(){
+  const list=[...S.lore].sort(byOrder);const box=$("#loreList");
+  if(!list.length){box.innerHTML=`<div class="empty"><b>Archive empty</b>${S.editing?"Add the first case file with “New case file”.":"No lore has been filed yet."}</div>`;return;}
+  box.innerHTML=list.map((l,i)=>{const open=!!S.loreOpen[l.id];const long=(l.body||"").length>380;
+    return `<article class="panel case"><div class="no">CASE<b>${String(i+1).padStart(3,"0")}</b>${esc((l.category||"").toUpperCase())}</div>
+    <div style="min-width:0"><h3>${esc(l.title)}</h3><div class="cat">${esc(l.category||"Uncategorized")}</div>
+    <div class="txt ${long&&!open?"clamp":""}">${esc(l.body||"")}</div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${long?`<button class="linkbtn" data-lore-toggle="${esc(l.id)}">${open?"Collapse file ▲":"Read full file ▼"}</button>`:""}
+    <button class="btn warn staff-only" data-lore-edit="${esc(l.id)}">Edit</button></div></div></article>`;}).join("");
+}
+$("#loreList").addEventListener("click",e=>{const t=e.target.closest("[data-lore-toggle]");if(t){S.loreOpen[t.dataset.loreToggle]=!S.loreOpen[t.dataset.loreToggle];renderLore();return;}
+  const ed=e.target.closest("[data-lore-edit]");if(ed){const l=S.lore.find(x=>x.id===ed.dataset.loreEdit);if(l)openLoreEditor(l);}});
+function openLoreEditor(l){openEditor({title:l?"EDIT CASE FILE":"NEW CASE FILE",fields:LORE_FIELDS,data:l||{order:S.lore.length},
+  onSave:async v=>{await save(st=>{const x=l&&st.lore.find(y=>y.id===l.id);if(x)Object.assign(x,v);else st.lore.push({id:newId(),...v});},"Case file saved");},
+  onDelete:l?async()=>{await save(st=>{st.lore=st.lore.filter(y=>y.id!==l.id);},"Case file deleted");}:null});}
+$("#addLoreBtn").addEventListener("click",()=>openLoreEditor(null));
+
+/* ---------- events ---------- */
+const EV_FIELDS=[{k:"title",l:"Event title",req:true,full:true},{k:"date",l:"Date",t:"date",h:"Leave empty if it isn't scheduled yet (shows TBD)"},{k:"time",l:"Start time (Central)",h:"e.g. 8:00 PM"},
+  {k:"type",l:"Type",t:"select",o:["Storyline","Mini event","Community","Heist","Tournament","Staff scene","Other"]},{k:"location",l:"Location",h:"In-game location"},{k:"host",l:"Hosted by",full:true},{k:"description",l:"Briefing",t:"textarea",full:true}];
+function upcoming(){const t=todayISO();return S.events.filter(e=>!e.date||e.date>=t).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));}
+function evHTML(e,past){const d=new Date(e.date+"T12:00:00");const ok=!isNaN(d);
+  return `<div class="ev ${past?"past":""}"><div class="datebox"><div class="m">${ok?MONTHS[d.getMonth()]:"TBD"}</div><div class="d">${ok?d.getDate():"--"}</div><div class="w">${ok?DAYS[d.getDay()]:""}</div></div>
+  <div style="min-width:0"><h3>${esc(e.title)}${e.type?`<span class="typechip">${esc(e.type)}</span>`:""}</h3>
+  <div class="meta">${[e.time&&e.time+" CT",e.location,e.host&&"Host: "+e.host].filter(Boolean).map(esc).join(" · ")}</div>
+  ${e.description?`<p>${esc(e.description)}</p>`:""}<div class="tools"><button class="btn warn staff-only" data-ev-edit="${esc(e.id)}">Edit</button></div></div></div>`;}
+function renderEvents(){const up=upcoming();const t=todayISO();const past=S.events.filter(e=>e.date&&e.date<t).sort((a,b)=>b.date.localeCompare(a.date));
+  $("#evUpCount").textContent=up.length;$("#evPastCount").textContent=past.length;
+  $("#evUp").innerHTML=up.length?up.map(e=>evHTML(e,false)).join(""):`<div class="empty"><b>No operations scheduled</b>${S.editing?"Add one with “New event”.":"Check back soon."}</div>`;
+  $("#evPast").innerHTML=past.length?past.slice(0,12).map(e=>evHTML(e,true)).join(""):`<div class="empty"><b>Log clear</b>Past events will be listed here.</div>`;}
+$("#v-events").addEventListener("click",e=>{const b=e.target.closest("[data-ev-edit]");if(b){const ev=S.events.find(x=>x.id===b.dataset.evEdit);if(ev)openEvEditor(ev);}});
+function openEvEditor(ev){openEditor({title:ev?"EDIT EVENT":"NEW EVENT",fields:EV_FIELDS,data:ev||{date:todayISO(),type:"Storyline"},
+  onSave:async v=>{await save(st=>{const x=ev&&st.events.find(y=>y.id===ev.id);if(x)Object.assign(x,v);else st.events.push({id:newId(),...v});},"Event saved");},
+  onDelete:ev?async()=>{await save(st=>{st.events=st.events.filter(y=>y.id!==ev.id);},"Event deleted");}:null});}
+$("#addEvBtn").addEventListener("click",()=>openEvEditor(null));
+
+/* ---------- stats ---------- */
+function renderStats(){
+  const sx=S.stats||{};const on=+sx.playersOnline||0,mx=+sx.maxPlayers||0;
+  const sv=sx.serverStatus||"online";
+  $("#sDot").className="dot "+(sv==="online"?"on":sv==="maintenance"||sv==="prelaunch"?"warn":"off");$("#sStatus").textContent=S.stats?(sv==="prelaunch"?"pre-launch":sv):"—";
+  const known=v=>v!==null&&v!==undefined&&v!=="";$("#sOnline").textContent=known(sx.playersOnline)?on:"—";$("#sMax").textContent=`of ${mx} slots`;$("#sPeak").textContent=known(sx.peak24h)?sx.peak24h:"—";
+  const r=rosterCounts();$("#sChars").textContent=r.total;$("#sCharsSub").textContent=`${r.available} open for claim`;$("#sActive").textContent=r.active;
+  $("#sUpdated").textContent=sx.updatedAt?`Population figures last updated ${new Date(sx.updatedAt).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})} by staff.`:"Population figures are entered by staff.";
+  // chart
+  const hist=(Array.isArray(sx.history)?sx.history:[]).slice(-7).map(n=>+n||0);while(hist.length<7)hist.unshift(0);
+  const top=Math.max(mx,...hist,10);const step=niceStep(top);const yMax=Math.ceil(top/step)*step;
+  const W=640,H=260,L=40,R=12,T=16,B=34,iw=W-L-R,ih=H-T-B;const bw=iw/7;
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(i===0?"TODAY":DAYS[d.getDay()]);}
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily peak players for the last seven days"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49d3ff" stop-opacity=".85"/><stop offset="1" stop-color="#1d4f73" stop-opacity=".5"/></linearGradient></defs>`;
+  for(let v=0;v<=yMax;v+=step){const y=T+ih-(v/yMax)*ih;g+=`<line class="${v?"gl":"ax"}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="lbl" x="${L-8}" y="${y+4}" text-anchor="end">${v}</text>`;}
+  if(mx){const y=T+ih-(mx/yMax)*ih;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#ff4b4b" stroke-dasharray="6 4" stroke-width="1"/><text class="lbl" x="${W-R}" y="${y-6}" text-anchor="end" style="fill:#ff4b4b">SLOT CAP ${mx}</text>`;}
+  hist.forEach((v,i)=>{const h=(v/yMax)*ih;const x=L+i*bw+bw*.2;const y=T+ih-h;
+    g+=`<rect class="bar ${i===6?"today":""}" x="${x}" y="${y}" width="${bw*.6}" height="${Math.max(h,0)}"/><text class="v" x="${x+bw*.3}" y="${y-6}" text-anchor="middle">${v}</text><text class="lbl" x="${x+bw*.3}" y="${H-12}" text-anchor="middle">${days[i]}</text>`;});
+  g+=`</svg>`;$("#chartBox").innerHTML=g;
+  if(!(Array.isArray(sx.history)&&sx.history.length)){$("#chartBox").innerHTML=`<div class="empty"><b>No data yet</b>Daily player peaks appear here once staff post them.</div>`;}$("#chartMax").textContent=(Array.isArray(sx.history)&&sx.history.length)?"AVG "+Math.round(hist.reduce((a,b)=>a+b,0)/7):"";
+  // breakdown
+  const t=r.total||1;const rows=[["Claimed · active",r.active,"go"],["Claimed · LOA",r.loa,"loa"],["Claimed · inactive",r.inactive,"red"],["Available",r.available,""],["Reserved",r.reserved,"amb"]];
+  const facRows=FACTIONS.map(f=>[f,S.characters.filter(c=>c.faction===f).length,{Hero:"",Villain:"red","Anti-Hero/Vigilante":"amb",Citizen:"cit"}[f]]);
+  $("#hbars").innerHTML=rows.map(([l,n,c])=>`<div class="hbar"><div class="row"><span>${l}</span><span>${n}</span></div><div class="trk"><div class="fill ${c}" style="width:${n/t*100}%"></div></div></div>`).join("")+
+    `<div class="ph" style="margin:10px 0 0"><span>By affiliation</span></div>`+facRows.map(([l,n,c])=>`<div class="hbar"><div class="row"><span>${esc(l)}</span><span>${n}</span></div><div class="trk"><div class="fill ${c}" style="width:${n/t*100}%"></div></div></div>`).join("");
+}
+function niceStep(m){const raw=m/5;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+const STAT_FIELDS=[{k:"serverStatus",l:"Server status",t:"select",o:[{v:"prelaunch",l:"Pre-launch"},{v:"online",l:"Online"},{v:"maintenance",l:"Maintenance"},{v:"offline",l:"Offline"}]},{k:"playersOnline",l:"Players online",t:"number"},
+  {k:"maxPlayers",l:"Max slots",t:"number"},{k:"peak24h",l:"24h peak",t:"number"},{k:"uptime",l:"Uptime",h:"e.g. 6d 14h"},{k:"connect",l:"Connect address",h:"e.g. cfx.re/join/abc123"},
+  {k:"historyTxt",l:"Daily peaks, last 7 days",full:true,h:"Seven numbers, oldest first, separated by commas. The last one is today."}];
+$("#editStatsBtn").addEventListener("click",()=>{const sx=S.stats||{};openEditor({title:"SERVER TELEMETRY",fields:STAT_FIELDS,data:{...sx,historyTxt:(sx.history||[]).join(", ")},
+  onSave:async v=>{const history=String(v.historyTxt||"").split(/[,\s]+/).filter(Boolean).map(Number).filter(n=>!isNaN(n)).slice(-7);delete v.historyTxt;
+    await save(st=>{st.stats={...v,history,updatedAt:new Date().toISOString()};},"Server stats saved");}});});
+
+/* ---------- home editor ---------- */
+const HOME_FIELDS=[{k:"serverName",l:"Server name",req:true},{k:"eyebrow",l:"Small heading above the name"},{k:"tagline",l:"Tagline",full:true},
+  {k:"about",l:"About the server",t:"textarea",full:true},{k:"motd",l:"Bulletin ticker",full:true},{k:"claimHow",l:"How to claim a character",t:"textarea",full:true,h:"Shown on every available character's file."},
+  {k:"notice",l:"Banner notice",full:true,h:"Optional. Leave empty to hide the banner."},
+  {k:"discord",l:"Discord invite link",full:true,t:"url",h:"e.g. https://discord.gg/abc123. Shows the Join the Discord button at the top of every page."},
+  {k:"owners",l:"Server owners",full:true,h:"Shown on the home page and in the footer, e.g. Murky & Kspoon99"},
+  {k:"chapterLabel",l:"Current chapter",h:"e.g. Chapter One. Lore entries with the same chapter are listed as its parts."},
+  {k:"chapterTitle",l:"Chapter title",h:"e.g. The Age of Heroes. Leave empty to hide the storyline panel."},
+  {k:"chapterNote",l:"Chapter note",full:true},
+  {k:"chapterEvent",l:"Current mini event",h:"e.g. The Judas Contract"},
+  {k:"chapterNext",l:"Up next",h:"e.g. Chapter Two — Blackest Night · January 2027"}];
+$("#editHomeBtn").addEventListener("click",()=>openEditor({title:"HOME PAGE",fields:HOME_FIELDS,data:S.settings||{serverName:"Arkham Roleplay"},
+  onSave:async v=>{await save(st=>{st.settings={...v};},"Home page saved");}}));
+
+/* ---------- copy ---------- */
+$("#copyConnect").addEventListener("click",async()=>{const t=$("#connectCode").textContent;
+  try{await navigator.clipboard.writeText(t);toast("Connect address copied");}
+  catch(e){const r=document.createRange();r.selectNodeContents($("#connectCode"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected. Press Ctrl+C to copy");}});
+
+/* ---------- staff mode ---------- */
+function setEditing(on){S.editing=on;document.body.classList.toggle("editing",S.editing);
+  const b=$("#staffBtn");b.setAttribute("aria-pressed",String(S.editing));b.textContent="STAFF EDIT: "+(S.editing?"ON":"OFF");renderAll();}
+$("#staffBtn").addEventListener("click",()=>setEditing(!S.editing));
+
+function renderAll(){renderHome();renderChars();renderLore();renderEvents();renderStats();}
+renderAll();
+
+/* ---------- staff access ---------- */
+try{const m=sessionStorage.getItem("arp_toast");if(m){sessionStorage.removeItem("arp_toast");toast(m);}}catch(e){}
+async function boot(){
+  const cl=window.claude;if(!cl||!cl.use)return;
+  const [art,user,assets]=await Promise.all([cl.use("artifact"),cl.use("user"),cl.use("assets")]);
+  let ok=false;try{ok=!!(user&&await user.canEdit());}catch(e){ok=false;}
+  S.art=art;S.assets=assets;S.canEdit=ok&&!!art;
+  $("#staffBtn").hidden=!S.canEdit;
+  let keep=false;try{keep=sessionStorage.getItem("arp_staff")==="1";sessionStorage.removeItem("arp_staff");}catch(e){}
+  if(S.canEdit&&keep)setEditing(true);else renderAll();
+}
+boot();
+})();
+</script>
+<script>
+/* Ambient systems. Decorative only; never touches page data. */
+(function(){
+"use strict";
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hex=n=>Array.from({length:n},()=>"0123456789ABCDEF"[Math.random()*16|0]).join("");
+
+/* --- header trace readout --- */
+const tr=document.getElementById("trace");let cpu=34;
+function trace(){cpu=Math.max(12,Math.min(97,cpu+(Math.random()*14-7)|0));if(tr)tr.textContent=`TRACE ${hex(4)}-${hex(4)} · CPU ${String(cpu).padStart(2,"0")}%`;}
+trace();setInterval(trace,reduce?3000:180);
+
+/* --- per-section HUD widgets --- */
+const LABELS={characters:["INDEXING DOSSIERS","CROSS-REF GCPD","BIOMETRIC MATCH"],lore:["DECRYPTING ARCHIVE","RESTORING CASE FILES","PARSING TESTIMONY"],
+  events:["MONITORING CITY","SCANNING POLICE BAND","TRACKING SIGNALS"],stats:["POLLING TELEMETRY","SAMPLING PLAYERS","ROUTING PACKETS"]};
+const huds=[];
+Object.keys(LABELS).forEach(k=>{const sec=document.querySelector("#v-"+k+" .secthead");if(!sec)return;
+  const d=document.createElement("div");d.className="hudmini";d.setAttribute("aria-hidden","true");
+  d.innerHTML=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#1d4f73" stroke-width="1"/>
+    <g class="r1"><circle cx="20" cy="20" r="18" fill="none" stroke="#49d3ff" stroke-width="2" stroke-dasharray="20 93"/></g>
+    <g class="r2"><circle cx="20" cy="20" r="12" fill="none" stroke="#2f86b8" stroke-width="1.5" stroke-dasharray="4 4"/></g>
+    <circle cx="20" cy="20" r="2.5" fill="#49d3ff"/></svg>
+    <div><b></b><span></span><span class="bar"><i></i></span></div>`;
+  const btn=sec.querySelector("button");sec.insertBefore(d,btn||null);huds.push({el:d,labels:LABELS[k],i:0});});
+function hud(){huds.forEach(h=>{h.i=(h.i+1)%h.labels.length;h.el.querySelector("b").textContent=h.labels[h.i];
+  h.el.querySelector("span").textContent=`BLOCK 0x${hex(4)} · ${String(40+(Math.random()*59|0))}%`;});}
+hud();setInterval(hud,reduce?4000:1600);
+
+/* --- surveillance map in the side gutters (desktop only) --- */
+const cv=document.getElementById("rain");if(!cv||!cv.getContext)return;
+const ctx=cv.getContext("2d");
+const CONTENT=1240;
+const CYAN=[73,211,255],RED=[255,75,75];
+const MAP_LABELS=["GCPD UNIT 12","PATROL 04","CAM 0x3F","TRAFFIC CAM 7","DRONE 03","SIGNAL 7F2A","UNIT 31 EN ROUTE","CCTV 118","PATROL 09","RELAY 5C"];
+const ALERTS=["ANOMALY 7F","SHOTS FIRED","ALARM TRIPPED","PERIMETER BREACH","911 CALL","UNKNOWN SIGNAL"];
+const DISTRICTS=["NORTH END","DOCKS","OLD TOWN","SECTOR 7","INDUSTRIAL","EAST END","FINANCIAL","SECTOR 3"];
+let W=0,H=0,dpr=1,base=null,regions=[],pings=[],units=[],raf=0,last=0,nextPing=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+function lines(from,to,min,max){const o=[];let v=from+rnd(4,min);while(v<to){o.push(Math.round(v)+.5);v+=rnd(min,max);}return o;}
+function buildRegion(x0,x1){const xs=lines(x0,x1-4,22,58),ys=lines(0,H,26,72);return {x0,x1,xs,ys,outer:x0===0?"left":"right"};}
+function drawBase(){
+  base=document.createElement("canvas");base.width=W*dpr;base.height=H*dpr;const b=base.getContext("2d");b.setTransform(dpr,0,0,dpr,0,0);
+  for(const r of regions){
+    b.save();b.beginPath();b.rect(r.x0,0,r.x1-r.x0,H);b.clip();
+    /* river */
+    b.strokeStyle=rgba(CYAN,.07);b.lineWidth=14;b.beginPath();const rx=rnd(r.x0,r.x1);b.moveTo(rx,-10);
+    b.bezierCurveTo(rnd(r.x0,r.x1),H*.3,rnd(r.x0,r.x1),H*.65,rnd(r.x0,r.x1),H+10);b.stroke();
+    b.strokeStyle=rgba(CYAN,.14);b.lineWidth=1;b.stroke();
+    /* streets */
+    r.xs.forEach((x,i)=>{const major=i%3===1;b.strokeStyle=rgba(CYAN,major?.26:.13);b.lineWidth=major?1.4:1;b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke();});
+    r.ys.forEach((y,i)=>{const major=i%4===2;b.strokeStyle=rgba(CYAN,major?.26:.13);b.lineWidth=major?1.4:1;b.beginPath();b.moveTo(r.x0,y);b.lineTo(r.x1,y);b.stroke();});
+    /* diagonal avenues */
+    for(let k=0;k<2;k++){b.strokeStyle=rgba(CYAN,.16);b.lineWidth=1.2;b.beginPath();const y=rnd(0,H);b.moveTo(r.x0,y);b.lineTo(r.x1,y+rnd(-260,260));b.stroke();}
+    /* a few filled blocks (buildings of interest) */
+    for(let k=0;k<6;k++){const i=Math.random()*(r.xs.length-1)|0,j=Math.random()*(r.ys.length-1)|0;if(r.xs.length<2||r.ys.length<2)break;
+      b.fillStyle=rgba(CYAN,.05);b.fillRect(r.xs[i]+3,r.ys[j]+3,r.xs[i+1]-r.xs[i]-6,r.ys[j+1]-r.ys[j]-6);}
+    /* district labels */
+    b.font='9px "Share Tech Mono", ui-monospace, monospace';b.fillStyle=rgba(CYAN,.28);
+    for(let y=rnd(80,160);y<H-40;y+=rnd(220,340)){const t=DISTRICTS[Math.random()*DISTRICTS.length|0];const w=b.measureText(t).width;
+      if(w<r.x1-r.x0-12)b.fillText(t,r.outer==="left"?r.x0+8:r.x1-w-8,y);}
+    b.restore();
+    /* fade toward the content edge and the top/bottom */
+    b.save();b.globalCompositeOperation="destination-out";
+    const g=b.createLinearGradient(r.outer==="left"?r.x1:r.x0,0,r.outer==="left"?r.x0:r.x1,0);
+    g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.35,"rgba(0,0,0,.35)");g.addColorStop(.7,"rgba(0,0,0,0)");
+    b.fillStyle=g;b.fillRect(r.x0,0,r.x1-r.x0,H);
+    const v=b.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(0,0,0,.8)");v.addColorStop(.12,"rgba(0,0,0,0)");v.addColorStop(.88,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.8)");
+    b.fillStyle=v;b.fillRect(r.x0,0,r.x1-r.x0,H);b.restore();
+  }
+}
+function setup(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const gutter=Math.floor((W-CONTENT)/2)-6;regions=[];pings=[];units=[];
+  if(gutter>=60){regions.push(buildRegion(0,gutter));regions.push(buildRegion(W-gutter,W));}
+  drawBase();
+  for(const r of regions)for(let k=0;k<3;k++)units.push(newUnit(r));
+}
+function newUnit(r){if(r.xs.length<2||r.ys.length<2)return null;const i=Math.random()*r.xs.length|0,j=Math.random()*r.ys.length|0;
+  const u={r,i,j,ti:i,tj:j,p:1,speed:rnd(18,34),trail:[]};pick(u);return u;}
+function pick(u){const r=u.r;const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>r.xs[u.i+a]!==undefined&&r.ys[u.j+b]!==undefined);
+  const [a,b]=opts[Math.random()*opts.length|0];u.ti=u.i+a;u.tj=u.j+b;u.p=0;}
+function upos(u){const r=u.r;return [r.xs[u.i]+(r.xs[u.ti]-r.xs[u.i])*u.p,r.ys[u.j]+(r.ys[u.tj]-r.ys[u.j])*u.p];}
+function spawnPing(now){if(!regions.length)return;const r=regions[Math.random()*regions.length|0];if(r.xs.length<1||r.ys.length<1)return;
+  const red=Math.random()<.22;const x=r.xs[Math.random()*r.xs.length|0],y=r.ys[(Math.random()*(r.ys.length-2)|0)+1]||r.ys[0];
+  pings.push({r,x,y,t0:now,life:red?5200:4200,red,label:(red?ALERTS:MAP_LABELS)[Math.random()*(red?ALERTS:MAP_LABELS).length|0]});}
+function frame(now){raf=requestAnimationFrame(frame);if(now-last<33)return;const dt=last?Math.min(now-last,100)/1000:0;last=now;
+  ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0,W,H);
+  /* patrol units */
+  for(const u of units){if(!u)continue;const r=u.r;const len=Math.abs(r.xs[u.ti]-r.xs[u.i])+Math.abs(r.ys[u.tj]-r.ys[u.j])||1;
+    u.p+=u.speed*dt/len;if(u.p>=1){u.i=u.ti;u.j=u.tj;pick(u);}
+    const [x,y]=upos(u);u.trail.push([x,y]);if(u.trail.length>14)u.trail.shift();
+    for(let k=1;k<u.trail.length;k++){ctx.strokeStyle=rgba(CYAN,.035*k);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(u.trail[k-1][0],u.trail[k-1][1]);ctx.lineTo(u.trail[k][0],u.trail[k][1]);ctx.stroke();}
+    ctx.fillStyle=rgba(CYAN,.75);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill();}
+  /* pings */
+  if(now>nextPing){spawnPing(now);nextPing=now+rnd(1100,2600);}
+  ctx.font='10px "Share Tech Mono", ui-monospace, monospace';ctx.textBaseline="middle";
+  pings=pings.filter(p=>now-p.t0<p.life);
+  for(const p of pings){const age=(now-p.t0)/p.life,c=p.red?RED:CYAN;const fade=age<.08?age/.08:Math.max(0,1-(age-.6)/.4);
+    for(let k=0;k<2;k++){const a=((now-p.t0)/1400+k*.5)%1;ctx.strokeStyle=rgba(c,.45*(1-a)*fade);ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,3+a*22,0,7);ctx.stroke();}
+    ctx.fillStyle=rgba(c,.9*fade);ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill();
+    if(p.red){ctx.strokeStyle=rgba(c,.6*fade);ctx.beginPath();[[-7,0,-3,0],[3,0,7,0],[0,-7,0,-3],[0,3,0,7]].forEach(([a,b,c2,d])=>{ctx.moveTo(p.x+a,p.y+b);ctx.lineTo(p.x+c2,p.y+d);});ctx.stroke();}
+    const r=p.r,w=ctx.measureText(p.label).width;if(w+26>r.x1-r.x0)continue;
+    let lx=p.x+12,dir=1;if(lx+w+4>r.x1-2){lx=p.x-12-w;dir=-1;}if(lx<r.x0+2){lx=r.x0+2;}
+    const ly=p.y-12;ctx.strokeStyle=rgba(c,.5*fade);ctx.beginPath();ctx.moveTo(p.x+3*dir,p.y-3);ctx.lineTo(p.x+9*dir,ly);ctx.lineTo(dir>0?lx+w:lx,ly);ctx.stroke();
+    ctx.fillStyle=rgba(c,.85*fade);ctx.fillText(p.label,lx,ly-6);}
+  drawLocks(now);
+}
+/* --- easter egg: click empty space to run a target lock --- */
+const locks=[];
+const EMPTY="main, .view, .roster, .home-grid, .quick, .readouts, .stat-grid, .stat-tiles, .ev-cols, .lore-list, .filters, .secthead, .wrap, footer, header.top, .brandrow";
+function isEmpty(t){return t===document.body||t===document.documentElement||(t.matches&&t.matches(EMPTY));}
+function inGutter(x){return regions.some(r=>x>=r.x0&&x<=r.x1);}
+function eggOn(){return !reduce&&getComputedStyle(cv).display!=="none";}
+document.addEventListener("mousemove",e=>{if(!eggOn())return;document.body.classList.toggle("aim",isEmpty(e.target)&&inGutter(e.clientX));},{passive:true});
+document.addEventListener("click",e=>{if(!eggOn()||!isEmpty(e.target)||!inGutter(e.clientX))return;if(getSelection&&String(getSelection()).length)return;
+  const names=[...document.querySelectorAll(".card .nm")].map(n=>n.textContent.trim()).filter(Boolean);
+  const match=Math.random()<.55&&names.length;
+  locks.push({x:e.clientX,y:e.clientY,t0:performance.now(),match,name:match?names[Math.random()*names.length|0]:"",
+    id:"SUBJ-"+hex(4),coord:`${(40+Math.random()*2).toFixed(4)}°N ${(73+Math.random()*2).toFixed(4)}°W`});
+  if(locks.length>3)locks.shift();
+  if(!raf){last=0;raf=requestAnimationFrame(frame);}
+});
+function bracket(x,y,s,c,a){ctx.strokeStyle=rgba(c,a);ctx.lineWidth=2;const L=9;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>{const cx=x+dx*s,cy=y+dy*s;ctx.beginPath();ctx.moveTo(cx,cy-dy*-L*-1+0);ctx.moveTo(cx-dx*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy-dy*L);ctx.stroke();});}
+function drawLocks(now){
+  for(let i=locks.length-1;i>=0;i--){const k=locks[i],t=(now-k.t0)/1000;if(t>3.2){locks.splice(i,1);continue;}
+    const fade=t>2.6?Math.max(0,1-(t-2.6)/.6):1;
+    const done=t>1.7,c=done?(k.match?CYAN:RED):CYAN;
+    const s=t<.35?26+(1-t/.35)*50:26+Math.sin(t*9)*(done?0:1.5);
+    bracket(k.x,k.y,s,c,.9*fade);
+    /* crosshair + rotating dashed ring */
+    ctx.strokeStyle=rgba(c,.45*fade);ctx.lineWidth=1;ctx.beginPath();
+    ctx.moveTo(k.x-s-14,k.y);ctx.lineTo(k.x-8,k.y);ctx.moveTo(k.x+8,k.y);ctx.lineTo(k.x+s+14,k.y);
+    ctx.moveTo(k.x,k.y-s-14);ctx.lineTo(k.x,k.y-8);ctx.moveTo(k.x,k.y+8);ctx.lineTo(k.x,k.y+s+14);ctx.stroke();
+    ctx.save();ctx.translate(k.x,k.y);ctx.rotate(t*2.4);ctx.setLineDash([4,5]);ctx.strokeStyle=rgba(c,.55*fade);ctx.beginPath();ctx.arc(0,0,s*.62,0,7);ctx.stroke();ctx.restore();
+    if(t<1.7&&t>.35){const sy=k.y-s+((t-.35)/1.35)*2*s;ctx.strokeStyle=rgba(CYAN,.7*fade);ctx.beginPath();ctx.moveTo(k.x-s,sy);ctx.lineTo(k.x+s,sy);ctx.stroke();}
+    ctx.fillStyle=rgba(c,.95*fade);ctx.beginPath();ctx.arc(k.x,k.y,2,0,7);ctx.fill();
+    /* readout */
+    const pct=Math.min(100,Math.max(0,Math.round((t-.35)/1.35*100)));
+    const l1=done?(k.match?"MATCH FOUND":"NO MATCH"):(t<.35?"ACQUIRING":`SCANNING… ${pct}%`);
+    const l2=done?(k.match?k.name.toUpperCase():k.id+" · UNKNOWN"):k.coord;
+    ctx.font='11px "Share Tech Mono", ui-monospace, monospace';ctx.textBaseline="top";
+    const w=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width)+16;
+    let bx=k.x-w/2,by=k.y+s+18;bx=Math.max(8,Math.min(W-w-8,bx));if(by+38>H-8)by=k.y-s-18-38;
+    ctx.fillStyle=`rgba(3,11,20,${(.85*fade).toFixed(3)})`;ctx.fillRect(bx,by,w,38);
+    ctx.strokeStyle=rgba(c,.7*fade);ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,37);
+    ctx.fillStyle=rgba(c,fade);ctx.fillText(l1,bx+8,by+6);
+    ctx.fillStyle=rgba(done?c:CYAN,.7*fade);ctx.fillText(l2,bx+8,by+21);
+    if(done&&t<1.9){ctx.fillStyle=rgba(c,.18*(1-(t-1.7)/.2));ctx.fillRect(k.x-s,k.y-s,2*s,2*s);}
+  }
+}
+function start(){if(!raf&&getComputedStyle(cv).display!=="none"&&regions.length){last=0;raf=requestAnimationFrame(frame);}}
+function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{stop();setup();reduce?staticDraw():start();},150);});
+document.addEventListener("visibilitychange",()=>{if(reduce)return;document.hidden?stop():start();});
+function staticDraw(){ctx.clearRect(0,0,W,H);if(base)ctx.drawImage(base,0,0,W,H);}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{setup();reduce?staticDraw():start();});
+})();
+</script>
+</body></html>
